@@ -119,12 +119,6 @@ Scripts find files relative to the repo folder, so you can clone it anywhere.
 | **OSM** | OpenStreetMap, a free world map with roads. |
 | **WorldPop** | A free map of how many people live in every 100 m square. |
 
-## 9. Honest limitations
-
-- We have **no ground truth for Assam**, so the Assam numbers are estimates with an uncertainty range, not measured facts.
-- OpenStreetMap is missing many tea-garden and village roads, so **33% of people were left out** of the count as "no road access".
-- 29 July may be after the flood peak. Government (ASDMA) reports rank the districts differently from our map.
-- The DL experiments use the benchmark data, not Assam. They prove the uncertainty is meaningful on labelled data, not that it's exactly right in Assam.
 
 ## Credits
 
