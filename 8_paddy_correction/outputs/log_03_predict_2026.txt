@@ -1,0 +1,6 @@
+device cuda
+s1rtc_20260717 10148 14040
+saved s1rtc_20260717
+s1rtc_20260729 10148 14040
+saved s1rtc_20260729
+PREDICT DONE

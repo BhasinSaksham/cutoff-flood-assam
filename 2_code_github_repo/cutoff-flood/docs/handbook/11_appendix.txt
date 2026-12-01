@@ -1,0 +1,121 @@
+# Notebook and code index
+| Notebook or saved copy | What to inspect in the code
+| 01_road_check.ipynb | OSM extraction and map coverage feasibility. Known from project record and supplied view.
+| 02_sentinel1_check.ipynb and copies | Candidate pairing, quick-look threshold and June versus 17 July comparison.
+| 03_sen1floods11_first_train.ipynb | Data loading, VV Otsu, FloodChips, masked_bce and pilot metrics.
+| 04_train_ensemble.ipynb saved as notebook25ef8d235c | Split loading, Chips, bce_dice, train_one, score and threshold sweep.
+| 05_export_assam.ipynb | Earth Engine export and aligned radar and auxiliary products as documented.
+| 06_predict_assam.ipynb saved as notebookec737a90df | WarpedVRT, predict_all, hard flood rule, raster and map exports.
+| 07_build_network.ipynb | OSM processing, graph, facilities, buildings, dry routing and network exports.
+| 08_cutoff_villages.ipynb and executed copy | WorldPop grid, edge sampling, multi-source routes, population counts.
+| 09_make_viewable.ipynb | Preview formats, Google Earth overlays and network visualization utilities.
+## Shared dependencies
+The notebooks import src.config, src.preprocess and src.metrics from the project repository. The archived source snippets establish the interfaces used, and outputs verify many settings. A fully pinned repository checkout and versioned environment should travel with any future handoff. The separately uploaded notebook55cf63a7be contains pet image training and is outside the CUTOFF evidence.
+# Code checkpoints and reproduction
+| Stage | Verified code anchors | Verification to perform
+| Train | Step 4 cells 6, 8, 10, 11 | Split sizes, finite losses, 50 epochs and five weights
+| Evaluate | Step 4 cells 13, 15, 17 | Validation sweep, final split rows, published figures
+| Align and infer | Step 6 cells 4, 6, 8 | CRS, transform, shape, five checkpoints, mosaic coverage
+| Define new water | Step 6 cells 10, 12, 14 | Inspect KEEP, bit patterns, nodata, scaled products
+| Build graph | Step 7 cells 7, 9, 14, 16, 18, 20 | Road types, facility candidates, normal reachability
+| Aggregate and route | Step 8 cells 5, 7, 9, 11, 13, 15 | Facility count, population totals, sampled edge flags
+| Report | Step 8 cells 17 to 21 | Dry eligibility, scenario order, exact output sums
+## Reproduction checklist
+First verify the input file identities and selected revision. Ensure that the two radar observations align and that their auxiliary masks share the same reference grid. Match the known benchmark outputs before retraining. Preserve the OSM snapshot, the exact WorldPop raster and the district boundary version.
+The executed Step 8 copy found flood and network files under My Drive/cutoff_assam. The template allows separately named folders. These paths control which inputs load, while the recorded 314,899 baseline is a useful sanity check for the actual contents and workflow.
+## Safety of a scenario edit
+Always write scenario products separately. Compare original flags, route classifiers and totals before applying pixel changes. Hash the raster before applying saved row and column edits. Keep equivalent facility selections from altering the estimand by testing reachability against the retained baseline constraints.
+# Evidence inventory and file roles
+| Internal reference | Material | What it verifies
+| P1 | Cutoff.pdf | 94-page design and implementation conversation through initial export and inference handoff.
+| P2 | Project brief, datasets, preprocessing, model, literature and progress PDFs plus presentation exports | Project rationale, method notes, scope changes and slide results.
+| P3 | Sentinel-1 check copies and export description | Scene alternatives, dates, IDs, coverage and preview comparison.
+| P4 | First training notebook with outputs | Pilot loss, model and validation readings.
+| P5 | Ensemble notebook, results_all.csv, results_summary.csv, histories, checkpoints and figures | Verified training settings and benchmark metrics.
+| P6 | Assam inference notebook, results.zip, GeoTIFFs, area CSV and cleaning JSON | Alignment and flood rule, saved products and extent.
+| P7 | Step 7, network archive, run_info and summary_network.csv | OSM network, facilities, boundaries, preliminary settlement model.
+| P8 | Executed Step 8, units_cutoff.gpkg, edges_flooded, sensitivity and agreement tables | Original population routing, county-scale scope and exact baseline.
+## How to handle conflicts
+Prefer the executed notebook and its output raster or table for exact algorithm and counts. Use the deck for report context. Where an older draft separates a planned experiment from a completed one, check for an output artifact before adding it to a results slide.
+# Evidence inventory for Assam review
+| Internal reference | Material | What it verifies
+| P9 | flood_maps_viewable.zip and Step 9 view | Quick-look PNG and KMZ products. Useful for display and map context.
+| P10 | road_check_package.zip | Twelve check locations and a blank road-check form.
+| P11 | labelling_package.zip, visual GeoPackages, rule-comparison layer and point CSV | Tile protocol, label provenance and repeatable sample points.
+| P12 | cutoff_road_sensitivity_audit.zip, disagreement figure and road-review notebook | Disputed pixels, pixel-center audit and follow-up scenario design.
+| P13 | cutoff_population_road_sensitivity.csv and rerun checks | Original and review counts, threshold and district breakdowns.
+## Example of source scope
+The viewable exports are intentionally easier to open in a browser or Google Earth. Use the original GeoTIFFs and their transform for quantitative computations. The original slides are rounded presentation results. Use the appropriate archived CSV for quoting exact modeled counts.
+## Known record gaps
+The supplied visual layers and published project notes support the local review described here. Completed independent human QGIS reference layers, original road closure observations, and all files from the separately named ASDMA and QGIS packages were not available for this audit. The paper-based section documents accessible original research and project discussions, with source type noted where needed.
+# Reference terms in learning and radar
+| Term | Meaning in this project
+| Batch | Images processed together for one gradient update.
+| Checkpoint | Saved model weights and buffers used to reconstruct inference.
+| Convolution | Learned weighted combination of a local neighbourhood.
+| Domain shift | Difference between training and deployment data or label conditions.
+| Encoder | Network stages that build lower-resolution feature representations.
+| ECE | A bin-weighted gap between predicted probability and observed frequency.
+| Epoch | One pass through the training set under the DataLoader policy.
+| Gradient | Direction and magnitude of local loss change with respect to a parameter.
+| Logit | Raw real-valued model output mapped to probability by sigmoid.
+| No data | A missing or excluded value represented by a specified sentinel.
+| Polarization | Orientation of the transmitted and received radar field.
+| Receptive field | Input region that can influence an output.
+| Seed | Initial value for a pseudorandom sequence.
+| Sigmoid | Function that maps a binary logit to (0, 1).
+| SAR | Active microwave sensor technique using synthetic aperture.
+| Speckle | Granular variability from coherent radar scattering.
+| Transfer learning | Reusing weights learned on an earlier task.
+| Water IoU | Water intersection divided by the union of model and reference water.
+# Reference terms in GIS and routing
+| Term | Meaning in this project
+| Affine transform | Maps array row and column to ground coordinates.
+| Bit mask | Encodes one Boolean per model in the bits of an integer.
+| CRS | Definition that gives numeric coordinates their spatial meaning.
+| Edge | Road stretch connecting two graph nodes.
+| GeoPackage | SQLite-based container for vector geometries and attributes.
+| GeoTIFF | Raster image with georeferencing and metadata.
+| HAND | Terrain height above nearest drainage.
+| JRC occurrence | Long-term observed water frequency from global surface water data.
+| KMZ | Packaged georeferenced map overlay format used with Google Earth.
+| Node | A graph vertex such as a junction or road endpoint.
+| Population unit | A 500 m model square represented by a weighted point.
+| Rasterization | Converting shapes to values on a grid.
+| Route | A sequence of usable graph edges between origin and destination.
+| Snap | Associate a map point with its nearest qualifying road junction.
+| Sparse graph | Graph representation that stores only existing connections.
+| Topology | Which road edges and junctions connect.
+| UTM | Local map projection that uses metre coordinates within a zone.
+| Vote | A model's binary decision under the stated rule.
+# Research references on access and radar
++ R1  Khan R, Lauer M, Marwan M (2026). District-level healthcare accessibility under flood-conditioned road network disruption in Pakistan. Spatial Information Research. | https://doi.org/10.1007/s41324-026-00695-8
++ R2  Robert BN et al. (2026). Impact analysis of flood-induced changes in geographical accessibility and coverage to healthcare, Kenya. International Journal of Health Geographics. | https://doi.org/10.1186/s12942-026-00461-x
++ R3  Gangwal U et al. (2023). Critical facility accessibility and road criticality assessment considering flood-induced partial failure. Sustainable and Resilient Infrastructure. | https://doi.org/10.1080/23789689.2022.2149184
++ R4  Yang Y et al. (2026). Medical deserts induced by pluvial flood. EGUsphere preprint and discussion. | https://egusphere.copernicus.org/preprints/2026/egusphere-2026-4082/
++ R5  Landuyt L et al. (2019). Flood mapping based on synthetic aperture radar and an assessment of established approaches. IEEE TGRS. | https://biblio.ugent.be/publication/8594100
++ R6  Giustarini L et al. (2016). Probabilistic flood mapping using synthetic aperture radar data. IEEE TGRS. | https://doi.org/10.1109/TGRS.2016.2592951
++ R7  Bonafilia D et al. (2020). Sen1Floods11. CVPR Workshops. | https://doi.org/10.1109/CVPRW50498.2020.00113
++ R8  Ronneberger O, Fischer P, Brox T (2015). U-Net for biomedical image segmentation. MICCAI. | https://arxiv.org/abs/1505.04597
++ R9  He K, Zhang X, Ren S, Sun J (2016). Deep residual learning for image recognition. CVPR. | https://doi.org/10.1109/CVPR.2016.90
+# Research references on learning and uncertainty
++ R10  Yadav R, Nascetti A, Ban Y (2022). Deep attentive fusion for uni-temporal Sentinel-1 flood detection. Frontiers in Remote Sensing. | https://doi.org/10.3389/frsen.2022.1060144
++ R11  Lakshminarayanan B, Pritzel A, Blundell C (2017). Predictive uncertainty using deep ensembles. NeurIPS. | https://arxiv.org/abs/1612.01474
++ R12  Gal Y, Ghahramani Z (2016). Dropout as a Bayesian approximation. ICML. | https://proceedings.mlr.press/v48/gal16.html
++ R13  Guo C, Pleiss G, Sun Y, Weinberger KQ (2017). On calibration of modern neural networks. ICML. | https://proceedings.mlr.press/v70/guo17a.html
++ R14  Ludwig J, Hänsch R (2025). Evaluation of post hoc uncertainty quantification for SAR flood detection. IEEE JSTARS. | https://doi.org/10.1109/JSTARS.2025.3577690
++ R15  Jakubik J et al. (2023). Foundation models for generalist geospatial artificial intelligence. Prithvi preprint. | https://arxiv.org/abs/2310.18660
++ R16  Otsu N (1979). A threshold selection method from gray-level histograms. IEEE TSMC. | https://doi.org/10.1109/TSMC.1979.4310076
++ R17  Loshchilov I, Hutter F (2019). Decoupled weight decay regularization. ICLR. | https://arxiv.org/abs/1711.05101
++ R18  Akiva P et al. (2020 preprint, 2021 WACV). H2O-Net for domain adaptation and label refinement. | https://arxiv.org/abs/2010.05309
+# Research references on inputs and extensions
++ R19  Lin YN et al. (2019). Bayesian urban flood detection for Hurricane Matthew using Sentinel-1. Remote Sensing. | https://doi.org/10.3390/rs11151778
++ R20  Google Earth Engine Data Catalog. Copernicus Sentinel-1 SAR GRD in log scaling. | https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD
++ R21  Pekel JF et al. (2016). High-resolution mapping of global surface water and its long-term changes. Nature. | https://doi.org/10.1038/nature20584
++ R22  Yamazaki D et al. (2019). MERIT Hydro global hydrography. Water Resources Research. | https://doi.org/10.1029/2019WR024873
++ R23  Konapala G et al. (2021). Exploring Sentinel-1 and Sentinel-2 diversity for flood inundation mapping using deep learning. ISPRS JPRS. | https://doi.org/10.1016/j.isprsjprs.2021.08.016
++ R24  DeepSARFlood (2025). Automated radar inundation mapping with transformer ensembles and uncertainty. Science of Remote Sensing. | https://doi.org/10.1016/j.srs.2025.100203
++ R25  Road network accessibility assessment during floods using infrastructure facility-based indices (2025). IJDRR. | https://doi.org/10.1016/j.ijdrr.2025.105475
++ Population source. WorldPop constrained estimates for India, 2020, BSGM release. | https://data.worldpop.org/GIS/Population/Global_2000_2020_Constrained/2020/BSGM/IND/
++ OSM data and attribution. OpenStreetMap contributors. | https://www.openstreetmap.org/copyright
++ Official event context. Assam State Disaster Management Authority flood report portal. | https://asdma.assam.gov.in/information-services/detail/assam-flood-report

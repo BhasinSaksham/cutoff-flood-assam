@@ -1,0 +1,130 @@
+# Supervised learning and segmentation
+Supervised learning uses examples with known target values. Each training example here contains radar channels and a reference mask. The network learns parameters that produce a useful mask from the channels. The model can then apply those parameters to an image where the target is unknown.
+## Three tasks an examiner may mix
+| Task | Example | Output
+| Classification | Is this whole chip flooded? | One category or score per chip
+| Object detection | Locate individual buildings | Boxes or object instances
+| Semantic segmentation | Which radar pixels are water? | One class at every valid pixel
+The project uses binary semantic segmentation. Each pixel is water or dry in the supervised target; a third stored value marks missing or ignored labels. An ignored pixel contributes neither a dry nor a water example. Neighbouring pixels influence predictions through the receptive field and are correlated, so the number of pixels does not equal the number of independent scenes.
+## What is learned and what is programmed
+Convolution coefficients and other network weights are learned by optimization. Epoch count, batch size, optimizer and resolution are chosen by the team. The flood-change, JRC, HAND and routing rules are explicitly programmed downstream. Changing the road threshold does not update any learned weight.
+> Viva prompt. Give two examples of hyperparameters and two examples of learned parameters in our pipeline.
+# Tensors and the network input
+A tensor is an array with named roles for its axes. A 512 × 512 chip has two channels, VV and VH. An individual input is stored in channel-first order, 2 × 512 × 512. Stacking eight chips forms a batch of 8 × 2 × 512 × 512. The reference mask for that batch is 8 × 512 × 512.
+## What comes out
+For each image and each pixel, the model returns one real-valued logit. The output shape is batch × 1 × height × width. Code written as logits[:, 0] selects the only output channel and makes the shape match the mask. The same logit can be used directly by BCE with logits or converted into a probability with sigmoid.
+## Example shape changes inside a U Net
+A layer can convert two input channels into many learned feature channels. Downsampling halves spatial dimensions in a typical stage. The decoder upsamples the feature map to recover a per-pixel representation. The exact intermediate shape depends on the selected encoder, decoder and input size. The output preserves the grid of the original chip at prediction time.
+## Train and test representations
+The ensemble notebook caches preprocessed chip inputs as float16 for storage efficiency, then converts batches to float32 at transfer. Labels are converted to integer tensors and later to float targets for BCE. The datatype serves correctness and efficiency. It does not add physical information to a 10 m radar pixel.
+# Convolution and local patterns
+A convolution kernel is a small array of learned coefficients applied at each spatial location. Each output feature sums weighted neighbour values and often adds a bias. Reusing the same kernel across locations allows a feature such as a boundary or dark elongated texture to be recognized in multiple parts of a chip.
+## A numerical example
+For one 1D kernel [1, 0, −1], a local input [0.8, 0.5, 0.2] gives 0.8 − 0.2 = 0.6 before bias or activation. Reversing the patch swaps the sign. Real convolutions cover two spatial dimensions and combine input channels. The first layer receives both VV and VH, and later layers combine feature maps.
+## Stride padding and receptive field
+Stride is how far a kernel moves between output samples. Padding adds values outside the array to control edge behaviour and output shape. The receptive field is the input neighbourhood that can influence a feature or output. Stacking layers and downsampling enlarge that neighbourhood. Chip edges have less available context, one reason overlap is useful in inference.
+## Why an activation is needed
+If every layer were linear, a stack could be represented by a single linear transformation. Nonlinear activations allow the network to build context-dependent decision rules. Residual networks commonly use ReLU and normalization in their blocks, while the final binary segmentation output is a logit converted by sigmoid when a probability is needed.
+# U Net and the encoder decoder
+The encoder compresses the representation, reducing spatial detail while learning features that use a larger neighbourhood. The decoder upsamples those features to recover a map at the original resolution. A segmentation head converts the decoder output to the desired number of class scores. For CUTOFF that number is one logit per pixel.
+## Skip connections across the U
+At matching resolutions, the decoder receives earlier encoder features as well as its upsampled features. Early layers retain boundary and texture information. Deep layers contribute context about larger shapes. Combining them gives a practical architecture for preserving narrow features and edges in a segmentation mask.
+## ResNet 34 as the encoder
+A ResNet residual block learns a change to an input representation, often written output = input + residual(input), with a projection when dimensions differ. That shortcut is inside the encoder. It is distinct from the encoder-to-decoder skips that connect the two sides of U-Net. The project model uses the segmentation_models_pytorch U-Net constructor and a ResNet-34 encoder in the method notes. [P4–P5, R8, R9]
+## Why choose this architecture
+The project needed a reliable architecture on a few hundred labelled chips, reasonable training cost for five seeds and an interpretable comparison with past flood papers. A standard architecture reduces engineering risk and isolates the more distinctive contribution, propagating different flood maps through a road network.
+# Transfer learning and pretrained weights
+Pretraining gives a network weights learned earlier on a source task. Transfer learning reuses those weights as an initialization for the target task. The ensemble code defaults to ImageNet encoder weights and then optimizes model parameters on Sen1Floods11. The decoder and one-channel output serve the new pixel task.
+## Why ImageNet can still help
+ImageNet images differ from SAR, but early filters can encode generic spatial patterns such as edges, contours and textures. Pretraining can give a useful initial point for optimization. Higher-level features, channel meaning and acquisition statistics differ. An improvement from pretraining is a reasonable hypothesis, and requires a controlled scratch-versus-pretrained ablation to prove on this project.
+## Handling two inputs
+The constructor requests in_channels=2 and encoder_weights='imagenet'. The library adapts its pretrained input stem to the requested channel count. The exact dependency version controls the adaptation implementation. Do not claim that SAR was converted into RGB or that ImageNet supplied a SAR mask.
+## What happens during inference
+Step 6 constructs the same architecture with encoder_weights=None and then loads the saved trainable state dict. This avoids a redundant fresh pretrained download. The trained checkpoint supplies weights. Evaluation mode disables training behaviours such as batch-statistic updates. Inference runs without gradient tracking to save memory.
+# Logits sigmoid and probabilities
+A logit z is a raw score between minus infinity and plus infinity. It is the logarithm of the odds implied by a sigmoid probability. Sigmoid maps 0 to 0.5, negative scores below 0.5 and positive scores above 0.5.
+! p = sigmoid(z) = 1 / (1 + exp(−z))
+! z = log(p / (1 − p))
+## Examples
+A logit of 0 yields p = 0.5. A logit of about 2.20 yields p = 0.90. A logit of about −2.20 yields p = 0.10. A threshold of 0.35 corresponds to a logit near −0.619, so a pixel can be classified as water even with a negative logit under the chosen operating point.
+## Sigmoid or softmax
+Sigmoid handles an independent binary score. Softmax converts multiple competing class logits to probabilities whose sum is one. Our network has one output channel, which is enough because dry has probability 1 − p. A multiclass problem such as water, vegetation, road and urban area could instead use multiple outputs and a softmax cross-entropy setup.
+## Model score versus certainty
+A probability-like number is the model's score. Calibration asks whether a group of similar predicted probabilities has corresponding empirical frequencies. A network can give a confident wrong answer. Ensemble spread is another diagnostic, and the methods have distinct interpretations.
+# What a loss function does
+A loss is a numerical penalty computed from predictions and reference targets. Training tries to reduce this penalty by adjusting weights. A differentiable loss provides gradients that indicate how a small parameter change changes the penalty. In classification or segmentation, the loss can respond to how confident a prediction is before it is turned into a class label.
+## Loss metric and decision threshold
+| Term | What it controls | CUTOFF example
+| Loss | What the optimizer minimizes on training data | BCE + soft Dice
+| Evaluation metric | What a scientist reports or uses for selection | Water IoU, precision, recall, ECE
+| Decision threshold | When a soft score becomes a water label | Validation-selected 0.35 for the probability ensemble
+| Road threshold | When an edge is treated as blocked | Strictly greater than 20% of road samples flooded
+These values occur at different stages. Training BCE and Dice use probabilities or logits with continuous gradients. IoU is computed from hard predictions for the reported metrics.
+## A minimal training step
+Do a forward pass to make logits. Compute a loss using valid targets. Clear previously stored gradients. Run backpropagation to compute new gradients. Use the optimizer to update the weights. Repeat over batches. Evaluate held-out validation examples without updating weights.
+> Viva answer. The pilot minimized masked BCE. The five-model run minimized masked BCE plus masked soft Dice, with equal coefficients in the sum.
+# Binary cross entropy
+BCE is the negative log-likelihood for a Bernoulli target. If the correct class is water, the penalty is −log(p). If it is dry, the penalty is −log(1 − p). The logarithm makes confidently wrong predictions expensive. The implementation uses BCE with logits, which combines the transformation and log-loss in a numerically stable calculation.
+! BCE(y,p) = −[y log(p) + (1 − y) log(1 − p)]
+## Worked example
+For y = 1 and p = 0.9, the penalty is about 0.105. The same target at p = 0.1 incurs about 2.303. If y = 0, those two penalties reverse. For one valid pixel, the derivative with respect to the logit is p − y. With a water target and a low score, a gradient-based step pushes the logit upward.
+## Masking ignored labels
+The code marks label −1 invalid, then clamps the targets to a legal range for the loss routine. It multiplies the unreduced loss by the validity mask. It divides by the number of valid pixels, with a minimum denominator of 1. Consequently an ignored example does not turn into a dry supervision pixel even though the temporary target is clamped to zero.
+## Why BCE is useful here
+It treats each valid pixel as a binary prediction and gives informative gradients across the whole chip. A dataset with many dry pixels can still reward generally conservative predictions. The overlap term complements the pixelwise loss so the positive class matters at the map level.
+# Soft Dice loss
+The Dice coefficient measures overlap. Its hard version compares the two sets of water pixels, while soft Dice substitutes probabilities so training can compute gradients. The project sums across valid pixels of the current batch, including all chips, then adds one to the numerator and denominator for smoothing.
+! Dice_soft = (2 × Σ p_i y_i + 1) / (Σ p_i + Σ y_i + 1)
+! Dice loss = 1 − Dice_soft
+Here the symbols p_i and y_i refer to valid pixels only. The code zeros p_i at invalid pixels and explicitly masks the target mass in the denominator.
+## Worked example
+Take four locations with p = [0.8, 0.6, 0.1, 0.2] and targets [1, 1, 0, −1]. The valid predicted mass is 1.5, the observed positive mass is 2 and the soft intersection is 1.4. Smoothed Dice is (2.8 + 1)/(1.5 + 2 + 1) ≈ 0.8444 and the Dice loss is about 0.1556. The ignored fourth location contributes neither 0.2 nor a target.
+## What the smoothing does
+It avoids a zero denominator when foreground and prediction mass vanish. A fully ignored batch produces zero BCE and zero Dice loss in this implementation. A dry-only batch with positive predicted water still incurs a Dice penalty and BCE penalty. The smooth term also changes the score on very small toy arrays, so it belongs in a reproducibility description.
+# Why combine BCE and Dice
+BCE asks each pixel to predict its correct label with appropriate confidence. Dice asks for a good overlap of the water region in aggregate. The training water share is about 9.5% among valid labels, so optimizing a pixelwise loss alone can give a strong incentive to get dry pixels right. Adding a positive-overlap term puts direct pressure on the shape and extent of predicted water.
+! Total loss = mean masked BCE + (1 − masked soft Dice)
+## Worked composite value
+For the three valid pixels of the previous example, BCE is (−ln 0.8 − ln 0.6 − ln 0.9)/3 ≈ 0.280. Adding the Dice loss of 0.156 gives 0.435 to three decimal places. Loss terms are both weighted by 1 in the notebook. Summing two terms does not force their gradients or numerical magnitudes to be equal.
+## What evidence supports this choice
+The final model trained successfully with both losses. The pilot used only BCE and differed in optimizer, epoch count, seed count and evaluation protocol. The change in scores does not establish an isolated causal effect of Dice. To make that claim, train paired models with the same splits, random seeds, architecture and schedule, varying the loss only.
+## Why hard IoU is awkward as a direct loss
+Thresholded labels are piecewise constant as logits change. A small update usually does not change the hard mask and yields no useful gradient. A soft overlap loss lets the objective change smoothly with predicted scores.
+# Other families of loss functions
+| Loss | Typical use | Core idea
+| MSE | Continuous regression | Average squared errors. Large errors have more influence.
+| MAE | Continuous regression | Average absolute errors. Influence grows linearly.
+| Huber | Robust regression | Quadratic near zero and linear for larger errors.
+| Categorical cross entropy | Mutually exclusive classes | Penalize negative log probability of the class label.
+| Focal loss | Severe class imbalance | Downweight easy high-confidence examples.
+| Soft IoU loss | Segmentation | Penalize lack of relaxed intersection over union.
+| Tversky loss | Segmentation with asymmetric errors | Weight false positive and false negative contributions differently.
+| Contrastive loss | Representation learning | Pull related examples closer and separate other examples.
+## Which did we actually use
+The verified pilot code used masked BCE, and the five-model notebook used masked BCE plus soft Dice. The other losses listed here answer viva questions about alternatives. They were not reported as CUTOFF experiments.
+## How to choose an alternative responsibly
+Decide which mistake matters and define the unit of evaluation. Raising recall can help avoid missing water on a critical connector, while lowering precision can also overstate isolation by inventing blocked roads. Test a candidate loss against the same benchmark and an appropriately labelled local set. Evaluate routing impact separately since the graph can amplify spatially concentrated errors.
+# Backpropagation and learning rate
+A forward pass applies the network to an input and produces predictions. Backpropagation uses the chain rule to calculate the derivative of the loss with respect to the weights. It moves backward through the computation graph. The optimizer uses these gradients to update the weights.
+## Gradient descent in one dimension
+If the loss is (w − 3)² and w = 1, the derivative is −4. With a learning rate of 0.1, subtracting the gradient times the rate gives w_new = 1 − 0.1 × (−4) = 1.4. The weight moved toward the minimum at 3. In a neural network there are many coupled weights and the optimizer usually uses an approximation to the gradient over a batch.
+## Too high or too low
+A high learning rate can make updates overshoot and destabilize training. A small learning rate can move slowly. A schedule changes the rate over time. Validation performance may improve early then stop improving. Training loss can still fall while validation IoU falls because the training objective and validation data are different.
+## Step sizes in the project
+The pilot and ensemble both start at 0.0003. The pilot uses Adam. The ensemble uses AdamW and a 50-epoch cosine schedule. The code preserves whichever epoch had the best validation IoU by saving a checkpoint whenever that value improves.
+# Adam AdamW and regularization
+Adam tracks moving means of the gradient and its square. The first moment supplies momentum-like direction. The second moment scales steps by recent gradient magnitudes, so parameters can receive different effective step sizes. The initialized estimates are bias-corrected. AdamW decouples weight decay from the adaptive gradient update. [R17]
+## Weight decay and generalization
+Weight decay shrinks weights over time, discouraging unnecessarily large parameters. The verified ensemble setting is 0.0001. This hyperparameter is distinct from the learning rate. With an adaptive optimizer, adding an L2 penalty to the gradient and applying decoupled weight decay can lead to different updates.
+## Cosine annealing
+Cosine annealing smoothly lowers the learning rate using the shape of a cosine curve. Here PyTorch CosineAnnealingLR uses T_max = 50 and the notebook advances it after each training epoch. The code used no restart in the documented 50-epoch run. Later steps refine the parameters with smaller updates.
+## Regularization beyond the optimizer
+The verified run uses geometric augmentation and chooses checkpoints on validation IoU. Having five seeds is primarily a method for averaging and examining disagreement. It does not guarantee that the five members make independent errors. None of the model variants was reported to add focal loss or Monte Carlo dropout as an uncertainty procedure.
+# Batches epochs seeds and mixed precision
+An epoch is one pass through the training examples subject to batching. A batch is the set presented for a single update. With 252 chips and batch size eight, drop_last=True yields 31 complete training batches per epoch and drops four examples from that epoch's shuffled order. The identity of the omitted examples can change with a new shuffle.
+## Why random seeds are recorded
+A seed starts a pseudorandom stream. The ensemble seeds 0 through 4 affect training order, augmentation and randomly initialized parts of the model. The code seeds Python, NumPy, PyTorch, CUDA, the DataLoader generator and NumPy workers. Hardware operations may still introduce numerical differences if deterministic settings and versions vary.
+## Automatic mixed precision
+GPU autocast chooses eligible operations for lower precision to reduce memory and increase throughput. The loss promotes logits to float32. GradScaler scales the loss and gradients before the optimizer step to reduce underflow in low precision. Inference stores predicted chip probabilities in float16 for the benchmark and later uses float32 for aggregation and scoring.
+## What a checkpoint contains
+A state dict maps names to model parameter and buffer tensors. Loading it restores model weights. These checkpoints are not complete training resumes with optimizer and scheduler state. Existing checkpoint-history pairs can be reused by the outer notebook, which is distinct from resuming a partially finished seed.

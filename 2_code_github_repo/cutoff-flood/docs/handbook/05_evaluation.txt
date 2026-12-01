@@ -1,0 +1,79 @@
+# Confusion matrix for water
+Pick water as the positive class. Each valid pixel falls into exactly one of four categories after the model score is thresholded.
+| Count | Prediction | Reference | Physical interpretation
+| TP | Water | Water | Water marked by both
+| FP | Water | Dry | Water marked by model only
+| FN | Dry | Water | Water missed by model
+| TN | Dry | Dry | Dry marked by both
+An ignored reference pixel is omitted from the matrix. With a verified expert reference, FP and FN are standard metric labels. With the visual label layer, they mean disagreements relative to that interpretation. In a spoken answer, say model-only or reference-only water when the source is a proxy.
+## Why accuracy is misleading
+If 95% of pixels are dry, a model that predicts dry everywhere achieves 95% accuracy. It finds no water. Precision is undefined when the model predicts no water. Recall is zero when water is present but never predicted. Water IoU deliberately excludes TN, making the model earn credit by mapping the positive class.
+## Example of an edge-level cost
+A few FP water pixels on a critical road can cause overestimation of isolation. A few FN pixels on a washed-out crossing can cause underestimation. Pixel confusion categories provide diagnosis, and network effects require a separate downstream test.
+# IoU Dice precision and recall
+! IoU = TP / (TP + FP + FN)
+! Dice = 2 TP / (2 TP + FP + FN)
+! Precision = TP / (TP + FP)
+! Recall = TP / (TP + FN)
+Water IoU is also called Jaccard overlap. Dice equals the positive-class F1 score when computed on the same binary counts. Their exact relationship is Dice = 2 IoU / (1 + IoU) for these counts. They rank the same binary predictions when all scores use the same count aggregation.
+## Worked counts
+With 60 TP, 20 FP, 10 FN and 910 TN, precision is 60/80 = 0.75 and recall is 60/70 ≈ 0.857. IoU is 60/90 ≈ 0.667. Dice is 120/150 = 0.80. Overall accuracy is 0.97, which hides much of the water-specific error.
+## Micro and macro averaging
+Pooling counts over all valid pixels and taking the ratio gives a micro score. Taking the mean IoU over tiles gives a macro score. Larger water bodies contribute more to a pooled water score, while each tile has equal influence under a per-tile mean. For dry-only tiles, choose a rule for undefined foreground IoU and disclose it. The benchmark aggregator is called one chip at a time and accumulates counts before reporting, as described in the project notes.
+# Threshold selection and operating points
+A threshold determines the error tradeoff at inference. If a fixed water score is thresholded lower, predictions become water at more locations. Holding a dataset and scores fixed, recall cannot decrease. Precision often falls but can depend on the order in which groups of pixels are added.
+| Split and threshold | IoU | Precision | Recall
+| Validation mean probability > 0.50 | 0.6814 | 0.8431 | 0.7803
+| Validation mean probability > 0.35 | 0.6853 | 0.8119 | 0.8146
+| Test mean probability > 0.50 | 0.6953 | 0.8497 | 0.7929
+| Test mean probability > 0.35 | 0.6974 | 0.8250 | 0.8185
+## How it was chosen
+The validation notebook tried thresholds from 0.20 through 0.70 in steps of 0.05 and took the best validation IoU. The optimum in that grid was 0.35, just ahead of 0.40 at 0.6850. No test labels were needed for that choice. Land cover and sensor behavior in Assam differ, so the operating point may shift locally.
+## Why this does not determine road safety
+Missing a water pixel and flagging a dry pixel have different implications when they occur at critical road links. A threshold selected on benchmark water IoU was a reasonable pre-specified input to the Assam study. It was neither tuned to observed safe road access nor a calibrated flood-depth criterion.
+# Main benchmark results
+| Split | VV Otsu IoU | Single U-Net IoU mean ± SD | Ensemble IoU | Ensemble Dice
+| Validation | 0.3094 | 0.674 ± 0.010 | 0.6853 | 0.8133
+| Test | 0.3339 | 0.689 ± 0.005 | 0.6974 | 0.8217
+| Bolivia | 0.5600 | 0.639 ± 0.056 | 0.6676 | 0.8006
+The ensemble in this table averages the five water probabilities and thresholds that mean at 0.35. Individual scores in the reported mean and sample SD use 0.5. That comparison mixes averaging with an operating point change. The next distinction isolates the threshold choice in part.
+## Comparing like with like
+The ensemble at 0.5 scores 0.6814, 0.6953 and 0.6563 on validation, test and Bolivia. Compare those with the individual models at 0.5 for a cleaner averaging comparison. On Bolivia, individual IoUs ranged from 0.5852 to 0.6999. Some individual seeds exceeded the tuned ensemble on that particular holdout. Do not claim that the ensemble beat each member on every split.
+## What the benchmark establishes
+The project model exceeded its own simple VV threshold baseline on the frozen test and Bolivia splits. The single biggest jump is from the rule-based baseline to a learned two-channel segmentation pipeline. The modest ensemble IoU gain is a secondary outcome. Its central role in CUTOFF is enabling scenario analysis and showing disagreement.
+# Calibration and reliability diagrams
+A model is well calibrated when scores correspond to observed frequencies. Among pixels assigned water probabilities around 0.70, roughly 70% should actually be water on a comparable, labelled sample. A reliability diagram groups scores into bins and plots predicted probabilities against observed frequencies. A calibrated system lies near the diagonal under this convention.
+! ECE = Σ over bins (N_bin / N_valid) × |mean score − observed fraction|
+## Read the ECE numbers
+| Split | Mean member ECE | Ensemble ECE
+| Validation | 0.0216 | 0.0167
+| Test | 0.0267 | 0.0220
+| Bolivia | 0.0410 | 0.0228
+The ensemble's reported Bolivia ECE is 0.0182 lower, about a 44% relative reduction. ECE is computed from probabilities before the final hard threshold, so the notebook reports the same ECE at 0.35 and 0.5 for identical probabilities.
+## Limits of ECE
+A single number depends on bin design, distribution and aggregation. Common dry pixels can dominate. A model can be calibrated and still make unhelpful spatial predictions. The shared Reliability class is used by the benchmark notebook. Exact bin internals should be checked against the original shared source before claiming a specific bin count or implementation. [P5, R13]
+# Disagreement and uncertainty
+Epistemic uncertainty refers to limitations of what the model has learned. Aleatoric uncertainty refers to ambiguity or variability in observations, such as noisy radar and mixed pixels. Deep ensemble spread is a practical indicator of variation among fitted models. It does not cleanly separate those two sources and cannot detect all shared errors.
+## Mean and standard deviation
+For probabilities [0.20, 0.80, 0.50, 0.90, 0.30], the mean is 0.54 and the population standard deviation is about 0.273. At a member threshold of 0.35, three members vote water. The mean threshold, the hard vote count and the standard deviation give different information.
+## When all five can be wrong
+If all networks learned that a recurring SAR texture indicates water, they may agree at high probability over a wet field. All five use the same architecture and training data. Agreement omits common blind spots in both the training distribution and the flood rule. Assam review examples show that unanimous water votes can occur in areas a visual reviewer finds ambiguous.
+## Alternatives and validation
+MC dropout estimates variability across stochastic passes of one network. Image- or event-level bootstrapping can estimate uncertainty in summary scores. Temperature scaling can adjust score calibration on validation data. Those methods address different questions from routing five models and were not part of the completed CUTOFF experiment. [R11–R14]
+# The three meanings of majority
+| Term | Operation | Where used
+| Pixel majority | At least 3 of 5 flood masks mark a raster cell | Flood extent, mostly-dry square filter
+| Majority-road graph | At least 3 of 5 member road-blockage decisions block an edge, followed by one graph routing pass | 314,899 people cut off
+| Majority of route outcomes | Route each model graph, then count squares cut off in at least 3 of the 5 | 348,640 people cut off
+## Why these operations differ
+Votes and path existence do not commute. Imagine two roads in series and five models. Models 1 and 2 block the first road, models 3 and 4 block the second, and model 5 blocks neither. Each road has only two block votes, so the majority-road graph keeps both edges and allows a route. Four individual graphs cut the origin off.
+## Another distinction
+Thresholding a mean probability and voting over independently thresholded probabilities are also different. For example, [0.95, 0.34, 0.34, 0.34, 0.34] has a mean above 0.35 but only one vote above 0.35. The 0.6974 benchmark result is a mean-probability metric. The Assam areas and per-model road decisions are derived from hard member masks.
+> Viva drill. Ask the examiner which majority they mean before quoting a number. Then describe the ordering of thresholding, voting and routing.
+# How to read the training graphs
+@training|Saved Step 4 training histories. Each line is one seed. Validation IoU is read at the checkpoint-selection threshold.
+The left panel tracks the loss optimized on the training batches. The right panel tracks water IoU on validation chips at a fixed member threshold. In a run where training loss decreases while validation IoU fluctuates, the final epoch may yield a weaker checkpoint. This explains the early peaks and the saved best epochs.
+## What can be inferred
+A reproducible trend across seeds makes one unusually good or bad run easier to interpret. The graph supports a functioning training pipeline and checkpoint choice. It does not measure Assam transfer. To test generalization on new Indian flood regimes, we need reference masks that do not influence model selection.
+## How to describe the per-seed spread
+Five seeds are five runs of one architecture and fixed split. They are not five independently sampled flood collections. Their score spread reflects training variability under that protocol. Avoid interpreting the plotted gap or the seed standard deviation as a geographic confidence interval.

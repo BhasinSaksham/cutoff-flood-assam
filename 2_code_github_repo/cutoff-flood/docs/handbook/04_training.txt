@@ -1,0 +1,75 @@
+# Dataset composition and official splits
+The original Sen1Floods11 release covers 11 flood events, with 4,831 chips in the full collection and 446 expert-labelled surface-water chips. The project used the expert-labelled subset and the provided split files. A chip is a crop of a georeferenced image and its corresponding mask. This is not 446 independent floods. [R7]
+| Split | Expert chips | Water share of labelled pixels | Role
+| Train | 252 | 9.5% | Learn weights and fit the VV threshold baseline
+| Validation | 89 | 11.0% | Choose checkpoints and tune ensemble threshold
+| Test | 90 | 12.5% | Score the frozen benchmark setup
+| Bolivia holdout | 15 | 15.9% | Evaluate transfer to the held-out event
+## Why use separate roles
+Training targets drive gradients. Validation targets guide design decisions. Test targets estimate performance once those decisions are fixed. If test results guide changes, that data no longer serves as a clean final check. The geographic holdout is a more direct transfer test than mixing nearby image chips randomly. It still does not represent all countries and events.
+## What the benchmark learns
+The mask is surface water at the observation time, including water where appropriate in the target. Event-specific new inundation is defined in the Assam application from the pair of predictions. This makes it possible to train from single-date water labels without needing before-and-after labels for every benchmark chip.
+# Input preprocessing in training
+The project notes describe clipping VV to [−30, 0] dB and VH to [−35, 0] dB, then scaling each range to [0, 1]. The notebooks call preprocess_sar for benchmark chips and Assam inference windows. An example raw benchmark chip had VV values from −39.3 to 8.6 dB, illustrating why clipping changes the scale used by the model.
+! scaled = (clip(value, lower, upper) − lower) / (upper − lower)
+## Worked conversion
+For VV = −18 dB, min = −30 and max = 0, the scaled value is 12/30 = 0.40. VH = −18 dB uses a different denominator and becomes 17/35 ≈ 0.486. A VV value of −35 is below the clip and maps to 0. These are preprocessing choices for training distributions. They do not imply that every reading of −18 dB means water.
+## Labels and training validity
+The label file is loaded through clean_label and the resulting values include −1, 0 and 1. Use −1 as ignored for loss and metrics. The train and validation benchmark do not use JRC or HAND as channels. For a strict reproducibility record, retain the exact project revision implementing preprocess_sar, clean_label, Counts and Reliability.
+## Why preprocessing consistency matters
+A model trained on scaled channels expects a comparable representation at deployment. Feeding raw dB, reversing VV and VH, or replacing no-data with an untracked dry value changes the meaning of the input and can yield plausible-looking but incorrect predictions.
+# Data augmentation and leakage
+An augmentation changes a training example while preserving the label relationship. The ensemble applies random horizontal and vertical flips and 90° rotations to the radar channels and the mask together. For these transforms the same pixel stays paired with the same target content. A copy is created before converting NumPy arrays to tensors, which also avoids issues with negative strides.
+## What augmentation encourages
+Water boundaries and textures can occur in many orientations. Flips and rotations reduce overreliance on one orientation and increase the variety of examples the training loop sees. They do not create new flood events. SAR appearance depends on a physical look direction, so geometric augmentation is still an assumption about which invariances are beneficial.
+## Why only train is augmented
+Validation and test should measure performance under a known, repeatable protocol. The notebook calls predict_probs directly on held-out preprocessed arrays. Duplicating a chip into both training and test through augmentation would leak appearance and give an optimistic estimate.
+## Other potential leakage
+Tuning the threshold repeatedly on test, using nearby tiles of the same flood to claim held-out-event generalization, or feeding the Assam visual labels into a retrain and then scoring those same labels would all weaken the evidence. If future work trains on Assam, keep spatially separated or independently captured imagery for assessment.
+# Pilot training and its results
+## The first working checks
+Notebook 03 verified that the 252 train chips and 89 validation chips could be read into tensors, with a two-band 512 × 512 radar input and label values −1, 0 and 1. It fit a VV Otsu threshold using training samples and measured it on validation. It then trained a U-Net on masked BCE for 10 epochs using Adam, batch eight and a learning rate of 0.0003.
+| Validation comparison | IoU | Dice | Precision | Recall
+| Pilot VV Otsu | 0.3090 | 0.4721 | 0.3472 | 0.7376
+| Pilot U-Net using last epoch | 0.5849 | 0.7381 | 0.8815 | 0.6348
+The saved log peaked around 0.624 IoU at epoch 7 and fell to 0.585 at epoch 10. Training loss fell from 0.704 to 0.157. These figures illustrate why lower training loss is insufficient for choosing a deployment checkpoint.
+## What the result justified
+The pilot showed that the network learned a usable vegetation-water decision rule and that the pipeline could proceed. It motivated a longer, validated ensemble run. The pilot model was much more precise than Otsu at its selected operating point but less sensitive to water pixels. There is no pilot test score in this notebook.
+# Training run configuration
+| Setting | Recorded full ensemble run
+| Architecture | U-Net with ResNet-34 encoder, 2 input channels, 1 logit channel
+| Initialization | ImageNet encoder weights, followed by training on labelled SAR
+| Seeds | 0, 1, 2, 3, 4
+| Epochs and batch | 50 epochs for each seed, batch size 8, final short batch dropped
+| Optimizer | AdamW, initial learning rate 0.0003, weight decay 0.0001
+| Schedule | CosineAnnealingLR, T_max = 50
+| Objective | Masked BCE with logits + masked soft Dice loss
+| Augmentation | Independent random flips and 90° rotations in training
+| Validation checkpointing | Save best validation water IoU at a 0.5 member threshold
+| Transfer and compute | PyTorch, CUDA Tesla T4, autocast and GradScaler
+## Why these signals are preserved
+The history CSVs store training loss, learning rate and validation metrics by epoch. They let us check that all seeds ran 50 epochs, see whether performance converged and explain checkpoint choices. The checkpoint is the best validated epoch, not an average of all training epochs.
+## Hyperparameter ablations
+A simple controlled design would fix the train-valid protocol, seed list and architecture, then change one factor at a time. The project progression did change multiple factors together. Treat that progression as engineering evidence and report any isolated attribution only after a separate controlled test.
+# Otsu and the baseline
+Otsu's method searches for a histogram cut that splits values into two relatively distinct groups. One common formulation maximizes between-class variance, using the proportions and means of samples on the two sides of the candidate threshold.
+! between-class variance = weight_low × weight_high × (mean_low − mean_high)²
+## How it was used here
+The ensemble code samples up to 5,000 valid VV values per training chip using NumPy's generator with seed 0, concatenates those samples and fits one Otsu threshold. It applies the same fixed threshold to the validation, test and Bolivia splits. The pilot reported a scaled-VV threshold around 0.584. A low VV value below the learned cutoff is treated as water.
+## What is fair and what differs
+Both pipelines see the same benchmark split labels when measured. The Otsu pipeline uses one channel and a single pixel intensity. The U-Net reads two channels and has learned local and broader context from supervised labels. This is a useful simple baseline. Stronger baselines could use VH, local thresholds, change detection or other physically motivated cues.
+## The separate −16 dB preview
+The early Earth Engine check used a hand-chosen rough VV threshold of −16 dB to see which date pair made sense. It was a feasibility visualization rather than the train-fitted benchmark baseline. Its 429.7 and 271.1 km² comparisons should stay with that preview method. [P3–P5, R4, R16]
+# How model checkpoints were selected
+| Seed | Best validation epoch | IoU at best epoch | IoU at epoch 50
+| 0 | 36 | 0.6760 | 0.6563
+| 1 | 44 | 0.6869 | 0.6584
+| 2 | 34 | 0.6650 | 0.6413
+| 3 | 49 | 0.6617 | 0.6544
+| 4 | 40 | 0.6784 | 0.6510
+## Why each model gets its own epoch
+The five training trajectories differ. The best validation epoch is selected independently for each seed using the same metric. In the code a strict improvement triggers a new save. At the end of the run each model loads its own best state dict. The predictions used in evaluation come from those selected checkpoints.
+## Checkpoint rule versus ensemble threshold
+The individual checkpoint comparison uses hard masks at 0.5. The ensemble's average probability is thresholded later using a validation sweep. This is a deliberate two-stage decision that keeps the final test split out of both selections.
+## Caveats when reading the curves
+Validation metrics fluctuate and are rounded in files. A single high value can partly reflect sampling variation. The small differences among seeds on benchmark test are better presented as a spread plus an ensemble result. Confidence intervals require an uncertainty design such as a spatial or event-cluster bootstrap.

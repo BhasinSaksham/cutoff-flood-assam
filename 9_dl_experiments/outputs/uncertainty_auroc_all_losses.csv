@@ -1,0 +1,33 @@
+loss,split,uncertainty measure,AUROC (finds errors),error rate,pixels
+BCE only,test,ensemble std (spread),0.8581,0.0493,20517367
+BCE only,test,ensemble predictive entropy,0.9097,0.0493,20517367
+BCE only,test,ensemble mutual information,0.7628,0.0493,20517367
+BCE only,test,single model entropy (seed 0),0.8652,0.0502,20517367
+BCE only,bolivia,ensemble std (spread),0.9129,0.0715,2867815
+BCE only,bolivia,ensemble predictive entropy,0.922,0.0715,2867815
+BCE only,bolivia,ensemble mutual information,0.8555,0.0715,2867815
+BCE only,bolivia,single model entropy (seed 0),0.7451,0.0759,2867815
+Dice only,test,ensemble std (spread),0.7393,0.0475,20517367
+Dice only,test,ensemble predictive entropy,0.7165,0.0475,20517367
+Dice only,test,ensemble mutual information,0.756,0.0475,20517367
+Dice only,test,single model entropy (seed 0),0.5543,0.0462,20517367
+Dice only,bolivia,ensemble std (spread),0.7648,0.0713,2867815
+Dice only,bolivia,ensemble predictive entropy,0.7293,0.0713,2867815
+Dice only,bolivia,ensemble mutual information,0.7869,0.0713,2867815
+Dice only,bolivia,single model entropy (seed 0),0.4402,0.072,2867815
+BCE+Dice (same machine),test,ensemble std (spread),0.8894,0.0481,20517367
+BCE+Dice (same machine),test,ensemble predictive entropy,0.895,0.0481,20517367
+BCE+Dice (same machine),test,ensemble mutual information,0.8772,0.0481,20517367
+BCE+Dice (same machine),test,single model entropy (seed 0),0.8865,0.0508,20517367
+BCE+Dice (same machine),bolivia,ensemble std (spread),0.9281,0.0705,2867815
+BCE+Dice (same machine),bolivia,ensemble predictive entropy,0.93,0.0705,2867815
+BCE+Dice (same machine),bolivia,ensemble mutual information,0.9142,0.0705,2867815
+BCE+Dice (same machine),bolivia,single model entropy (seed 0),0.898,0.0612,2867815
+BCE+Dice (team Kaggle run),test,ensemble std (spread),0.8831,0.0444,20517367
+BCE+Dice (team Kaggle run),test,ensemble predictive entropy,0.8905,0.0444,20517367
+BCE+Dice (team Kaggle run),test,ensemble mutual information,0.8697,0.0444,20517367
+BCE+Dice (team Kaggle run),test,single model entropy (seed 0),0.8844,0.0446,20517367
+BCE+Dice (team Kaggle run),bolivia,ensemble std (spread),0.9248,0.0681,2867815
+BCE+Dice (team Kaggle run),bolivia,ensemble predictive entropy,0.9313,0.0681,2867815
+BCE+Dice (team Kaggle run),bolivia,ensemble mutual information,0.9198,0.0681,2867815
+BCE+Dice (team Kaggle run),bolivia,single model entropy (seed 0),0.9234,0.058,2867815

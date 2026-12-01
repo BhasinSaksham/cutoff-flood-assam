@@ -1,0 +1,6 @@
+  "29jul_median_abs_diff_raw_dB": 1.96,
+  "29jul_median_abs_diff_mapped_dB": 1.67,
+  "29jul_corr_mapped": 0.757,
+  "29jul_median_abs_diff_raw_dB": 2.29,
+  "29jul_median_abs_diff_mapped_dB": 1.86,
+  "29jul_corr_mapped": 0.774,

@@ -1,0 +1,49 @@
+road_blockage_threshold_pct,district,measure,eligible_people,people_cut_off_baseline,people_cut_off_review,reduction_in_people_cut_off,population_squares_changing_category
+10,Charaideo,Majority road flags,359264,129813,129553,260,2
+10,Jorhat,Majority road flags,532288,162287,162287,0,0
+10,Sivasagar,Majority road flags,475781,144600,143867,733,6
+10,Total,Majority road flags,1367333,436700,435707,993,8
+10,Charaideo,Cut off in all five models,359264,88816,88816,0,0
+10,Jorhat,Cut off in all five models,532288,87959,87959,0,0
+10,Sivasagar,Cut off in all five models,475781,88897,83997,4900,38
+10,Total,Cut off in all five models,1367333,265672,260772,4900,38
+10,Charaideo,Cut off in at least one model,359264,194169,194169,0,0
+10,Jorhat,Cut off in at least one model,532288,238830,238830,0,0
+10,Sivasagar,Cut off in at least one model,475781,220971,220971,0,0
+10,Total,Cut off in at least one model,1367333,653970,653970,0,0
+10,Charaideo,Cut off in at least three models,359264,142093,141833,260,2
+10,Jorhat,Cut off in at least three models,532288,166082,166082,0,0
+10,Sivasagar,Cut off in at least three models,475781,153914,153309,605,4
+10,Total,Cut off in at least three models,1367333,462089,461224,865,6
+20,Charaideo,Majority road flags,359264,88351,88091,260,2
+20,Jorhat,Majority road flags,532288,122656,122656,0,0
+20,Sivasagar,Majority road flags,475781,103892,102998,894,8
+20,Total,Majority road flags,1367333,314899,313745,1154,10
+20,Charaideo,Cut off in all five models,359264,45980,45980,0,0
+20,Jorhat,Cut off in all five models,532288,57337,57337,0,0
+20,Sivasagar,Cut off in all five models,475781,64488,64249,239,3
+20,Total,Cut off in all five models,1367333,167805,167566,239,3
+20,Charaideo,Cut off in at least one model,359264,146736,146736,0,0
+20,Jorhat,Cut off in at least one model,532288,191356,191356,0,0
+20,Sivasagar,Cut off in at least one model,475781,169630,169025,605,4
+20,Total,Cut off in at least one model,1367333,507722,507117,605,4
+20,Charaideo,Cut off in at least three models,359264,103448,103188,260,2
+20,Jorhat,Cut off in at least three models,532288,136224,136224,0,0
+20,Sivasagar,Cut off in at least three models,475781,108968,108074,894,8
+20,Total,Cut off in at least three models,1367333,348640,347486,1154,10
+40,Charaideo,Majority road flags,359264,43965,43705,260,2
+40,Jorhat,Majority road flags,532288,68468,67728,740,9
+40,Sivasagar,Majority road flags,475781,66411,65905,506,7
+40,Total,Majority road flags,1367333,178844,177338,1506,18
+40,Charaideo,Cut off in all five models,359264,20693,20693,0,0
+40,Jorhat,Cut off in all five models,532288,22739,21691,1048,13
+40,Sivasagar,Cut off in all five models,475781,26485,25751,734,10
+40,Total,Cut off in all five models,1367333,69917,68135,1782,23
+40,Charaideo,Cut off in at least one model,359264,110194,109934,260,2
+40,Jorhat,Cut off in at least one model,532288,154985,154985,0,0
+40,Sivasagar,Cut off in at least one model,475781,116599,116599,0,0
+40,Total,Cut off in at least one model,1367333,381778,381518,260,2
+40,Charaideo,Cut off in at least three models,359264,54874,54614,260,2
+40,Jorhat,Cut off in at least three models,532288,79365,79365,0,0
+40,Sivasagar,Cut off in at least three models,475781,69978,69739,239,3
+40,Total,Cut off in at least three models,1367333,204217,203718,499,5

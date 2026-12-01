@@ -1,0 +1,72 @@
+# Remote sensing from first principles
+A satellite sensor measures an interaction between its signal, the atmosphere, the land surface and the viewing geometry. Optical sensors measure incoming light reflected to the sensor and can give an intuitive image of water. Clouds can hide the surface during a flood, and reflected visible light generally needs illumination. Radar transmits microwaves and measures the echo. It can acquire at night and typically observes through cloud.
+## Why water often looks dark
+A smoother water surface tends to reflect incident energy away from a side-looking sensor. Rough land scatters a larger fraction back toward it. That gives a useful visual cue for calm open water. Wind, rain, waves and vegetation can change the echo. Some flat soil or shaded surfaces can look similarly dark.
+## Synthetic aperture radar
+SAR means synthetic aperture radar. As the platform moves, it combines observations coherently to build an effective long antenna and improve resolution along the flight direction. The project uses a processed Sentinel-1 GRD product. GRD stands for Ground Range Detected. It provides detected intensity on a ground range grid and supports a backscatter-based segmentation workflow. [R3, R6, R20]
+> Viva answer. Radar makes the study possible under monsoon cloud cover. Deep learning helps interpret spatial context because a dark pixel alone is ambiguous.
+# Polarization and decibels
+## What VV and VH encode
+The two letters refer to transmit and receive polarization. VV transmits vertical polarization and receives vertical polarization. VH also transmits vertical polarization, then records the horizontal component of the return. VV and VH respond differently to surface scattering and depolarization from vegetation or complex structure. The two radar channels let the model see both kinds of evidence.
+## Power and logarithms
+A decibel expresses a power ratio using a logarithm. For a dimensionless linear backscatter coefficient x, the conversion is 10 log10(x). A 10 dB change corresponds to a factor of 10 in power. A reading can be negative in dB because the referenced ratio is less than one. It does not mean a negative amount of received power.
+! dB = 10 log10(linear backscatter)
+! Linear backscatter = 10^(dB / 10)
+## Example
+A stored VV value of −1,730 in the Assam GeoTIFF represents −17.30 dB. Always check for the −32,768 missing-data sentinel before converting. When comparing conditions, the scale and viewing geometry have to agree. Directly averaging dB values has a different meaning from averaging linear power before converting to dB.
+## Why keep both bands
+A VV threshold is a simple reference that can be implemented without labels for every test image. A two-band U-Net can learn texture and boundaries as well as cross-polarized evidence. Our comparison therefore measures the whole learned two-channel pipeline against a one-band baseline. It does not isolate how much VH alone helped.
+# Geometry and radar failure modes
+## Speckle
+Radar echoes add with phases. Interference creates granular variation even on apparently uniform surfaces. Spatial filtering can suppress some speckle while blurring narrow features or changing the training distribution. Step 5 exported raw GRD backscatter values for inference that match the source style of the training data. Preview smoothing and the separate threshold-based review layer serve different purposes.
+## Shadow and layover
+A slope can hide pixels from a side-looking radar beam, producing low return that resembles water. Another steep slope may project different heights into the same range location, creating layover. Geometric correction helps position the imagery but does not recover information from a radar shadow. This is one reason to use terrain context and to leave uncertain review pixels out of agreement scores.
+## Double bounce
+A signal can bounce between a vertical surface and water, then return bright to the sensor. Buildings and inundated vegetation can therefore break the open-water-dark rule. Around farms, the roughness and geometry of crops and soil also matter. A flat wet paddy field may be physically wet without being new river inundation.
+## Why this affects the road graph
+Errors at water boundaries can be geometrically small. A single pixel on a narrow crossing can alter several road sample points, and a critical connector can affect the accessibility of an area far from the disputed pixel. An image-level score alone cannot tell which errors affect the final graph. [R2, R4–R6, R19]
+# Why the two dates are comparable
+A before-and-during comparison works best if image geometry is comparable. A relative orbit identifies a repeating viewing track. Ascending and descending passes have different viewing directions. A same-track pair reduces geometry-driven changes, but real seasonal land and water changes still occur.
+## The search
+The scene-check notebook queried Sentinel-1 GRD for the study rectangle, kept appropriate dual-polarization scenes, measured coverage, joined candidate scenes by orbit and pass, and ranked the pairs. Its saved preview reported 57 candidate pairs for the original search. Orbit 4 descending had nearly complete coverage in the examples, while the comparable orbit 143 ascending alternative covered less of the study area.
+## The date choice
+The project moved from a June reference to 17 July. The quick comparison using a rough VV rule gave 429.7 km² of new water against 4 June and 271.1 km² against 17 July. That 158.6 km² difference is a preview result. The same post-date image was compared in both cases. Field patterns and the closer seasonal reference made 17 July the better-supported baseline for this analysis.
+## The tradeoff
+Anything already wet on 17 July is suppressed by the new-water rule, including any true inundation that started early. The date choice exchanges potential seasonal false positives for some missed pre-existing flood water. The 29 July scene is a snapshot around the project's chosen event window, not the maximum extent over an entire multi-day flood.
+# The selected Sentinel 1 scenes
+| Role | Product ID
+| Before on 17 July | S1D_IW_GRDH_1SDV_20260717T233756_20260717T233821_003720_006A9E_7B2A
+| During on 29 July | S1D_IW_GRDH_1SDV_20260729T233756_20260729T233821_003895_0070A3_D90B
+| Earlier June preview | S1A_IW_GRDH_1SDV_20260604T233843_20260604T233908_064826_082B1B_663A
+## How to read the identifier
+The prefix S1D identifies the platform of the final pair. IW is Interferometric Wide swath mode. GRDH refers to the high-resolution GRD product class, and DV records dual vertical polarization. T233756 is an acquisition start time written in the product's time convention. The remaining fields identify the acquisition and product. Preserve the full identifier in a reproduction record.
+## Date differences in conversation
+Some early documents proposed June and some export notes gave a different reported bounding-grid size. The executed Step 6 output, the delivered GeoTIFF metadata and product IDs establish the actual pair and grid processed. Avoid inferring coverage or observing local clock time from a rounded filename alone.
+## What is comparable
+Both selected products use platform S1D and the orbit-4 descending geometry used in the team decision. VV and VH are aligned per cell for each date at inference. For other floods, rerun coverage and compatibility checks instead of assuming the same orbit or look direction is universally available. [P1, P3, P6, R20]
+# Coordinate systems and pixels
+## CRS and projections
+A coordinate reference system tells us what a coordinate means. Longitude and latitude locate a point angularly. UTM represents coordinates in metres within a zone, enabling distances and buffers at local scale. The project uses WGS 84 UTM zone 46N, EPSG:32646, for the analysis grids and network geometry. A geographic degree cannot be substituted as though it were a metre.
+## Raster transform
+A raster is an ordered array plus georeferencing. Its affine transform maps pixel column and row to ground coordinates. The main grid has 14,040 columns by 10,148 rows. Top-left corner coordinates are easting 589,050 m and northing 3,021,760 m. Pixel steps are +10 m east and −10 m north as the row index grows down the image.
+! x_center = 589050 + 10 × (column + 0.5)
+! y_center = 3021760 − 10 × (row + 0.5)
+## Area and resolution
+A 10 m square pixel has an area of 100 m² or 0.0001 km². Exactly 10,000 such pixels cover 1 km². Pixel spacing is a property of the output grid. It does not imply that every sub-10 m water feature can be observed or that the effective sensor resolution is exactly 10 m. A thin road can occupy part of a mixed radar pixel.
+# Georeferencing and missing values
+The pre-flood raster is the reference for origin, resolution, projection and shape. The post-flood raster was reported as on the same grid. The exported auxiliary data were 14,039 by 10,147 rather than 14,040 by 10,148, even though origin and spacing matched. Step 6 used a WarpedVRT with nearest-neighbour resampling to read the auxiliaries onto the reference grid.
+## Why nearest neighbour
+Nearest neighbour uses the value from the closest source cell rather than blending values. This avoids creating intermediate values when aligning a categorical mask. For continuous terrain, other interpolation choices can be discussed, but the reviewed inference implementation uses nearest neighbour for grid alignment.
+## Three different forms of missingness
+The raw int16 satellite and auxiliary grids use −32,768 as a missing sentinel. The supervised labels use −1 for ignored pixels. The display probability rasters use 255 for no data, reserving 0 to 250 for scaled data. QGIS review labels also use −1 for unsure; there the number denotes abstention by the reviewer.
+## Downstream consequences
+A missing radar pixel is excluded from valid two-date comparisons. Missing HAND is treated as non-excluding in the executed filtering code. Road sample positions outside the raster bounds add a dry value to the current comparison, a convention that can understate blockage near boundaries. Keep these rules explicit when reproducing a run.
+# Data resources and temporal limits
+## Permanent water and terrain
+JRC occurrence summarizes the historical frequency with which water was observed. A pixel with high occurrence is a poor candidate for new event water. MERIT Hydro's HAND band gives height above the nearest drainage, a relative elevation rather than elevation above sea level or observed flood depth. Both are postprocessing masks in CUTOFF. [R20–R22]
+## People and assets
+WorldPop estimates a 2020 population surface. The project sums its cell estimates into 500 m units and uses the output for a July 2026 analysis. Population growth, migration and displacement create temporal mismatch. The OSM archive records a November 2026 snapshot. A road in that extract may not have existed, been correctly tagged or been passable in July.
+## Boundaries and coverage
+Routing uses a whole study box, which permits some cross-district routing. Population reporting is filtered to three districts. Raster area statistics can be for the full bounding grid or clipped to those districts. Provide the scope whenever quoting an area. Flooding and route options outside the modeled box can still matter in reality.
+## What the official bulletins add
+ASDMA reports establish event context and spatial plausibility. An affected-person count may include flooded households, displacement and other impacts under an official reporting method. It cannot serve by itself as a reference for the model's estimate of people in mostly dry squares without a road route.

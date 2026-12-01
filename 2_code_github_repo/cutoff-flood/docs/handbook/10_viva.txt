@@ -1,0 +1,81 @@
+# How to open the viva
+## A one minute answer
+We studied the July 2026 flood in three Upper Assam districts. We trained five U-Nets on labelled radar images to estimate surface water. Each model saw VV and VH and minimized masked binary cross entropy plus soft Dice. Applying the same model to 17 and 29 July gave before and after water predictions. We removed prior and persistent water and high-ground candidates to get five new-flood maps.
+Then we sampled flood predictions along roads and removed edges that exceeded a chosen flooded share. We routed 500 m population squares to the nearest counted mapped health facility in the remaining graph. The main majority-road scenario estimated about 315,000 mostly dry people without a route. When we treated 437 disputed road pixels as dry, the estimate fell by 1,154. The results are modeled accessibility under those rules.
+## The follow-up question to expect
+What is the loss and how is it different from IoU? A loss is what training minimizes through gradients. BCE is the sum of confidence-sensitive binary pixel penalties, and soft Dice penalizes weak overlap. Test IoU uses hard masks and counts their intersection divided by their union. We use it for comparison and to select checkpoints on validation.
+## Good habits under pressure
+Answer the immediate question in one sentence, then add the principle, project implementation and limitation. If asked for a number, say which file or scenario it belongs to. If you have not verified a dependency setting, say what the executed notebook proves and leave the undocumented setting open.
+# Rapid questions on basic deep learning
+## What is a model parameter
+A learned quantity such as a convolution coefficient. A hyperparameter is set by the experimenter, such as learning rate, batch size or the depth of a chosen architecture. A checkpoint stores parameters and certain state, so you can rerun inference.
+## Why predict a logit
+A logit has an unconstrained range, simplifying optimization. Sigmoid maps it to a binary water probability. BCE with logits combines both steps stably. For example, a logit of zero produces a water probability of one-half.
+## Why mask the loss
+Some reference pixels are uninterpretable or missing. Including them as dry would teach a false target. The code makes a validity mask, computes per-pixel BCE and sums only valid contributions. It masks the soft Dice numerator and denominator too.
+## Why Dice in addition to BCE
+Training pixels are mostly dry. BCE supervises per-pixel correctness and confidence. Soft Dice penalizes a bad water-region overlap directly. We added them with unit weights. The combined run was stronger than the pilot, but because several settings changed the experiment does not isolate Dice's effect.
+## What is overfitting
+The model improves at the training examples while its performance on unseen examples stalls or worsens. The declining pilot loss and fluctuating validation IoU show why validation checks matter. Use the best validation epoch, and keep the test split frozen for honest evaluation.
+# Rapid questions on radar and preprocessing
+## What makes SAR useful
+It supplies its own microwave signal and observes day or night through cloud under typical acquisition conditions. Calm open water often sends the return away from the sensor. Dark radar pixels can also arise from shadow, smooth land and wet fields.
+## Why VV and VH
+They are co- and cross-polarized observations with different scattering sensitivity. The model can combine them with surrounding spatial patterns. Our comparison uses VV-only Otsu as a simple reference and does not isolate a measured effect for VH on its own.
+## What is the before image doing
+17 July helps us distinguish water that is newly detected on 29 July from water already present. It reduced apparent new flood in the feasibility preview relative to June. Anything already submerged on 17 July can be omitted by that definition.
+## Why align on the same grid
+A location must refer to the same ground in both temporal images and in the auxiliary and road layers. A one-pixel shift can make the shore appear to move. We aligned the JRC and HAND export to the 17 July reference, with the final grid at 10 m in UTM zone 46N.
+## Is the auxiliary terrain layer a flood depth map
+HAND measures height above drainage on a terrain model. It helps screen implausible topography. The model observes radar backscatter and predicts water presence. Neither HAND nor the binary mask provides measured depth on the road.
+# Rapid questions on metrics and uncertainty
+## Why use IoU and not high accuracy
+Dry pixels dominate. A classifier that calls everything dry can achieve high accuracy while failing completely at the water task. IoU compares matched water with all water marked by either the model or the reference. Correct dry predictions are not in its denominator.
+## What explains high recall and low precision in Assam
+Most water in the visual labels was also included by the model. The model marked many more pixels water than the proxy label layer did. Some disputed regions are genuinely ambiguous in radar. Independent labels would be needed to determine how many of those model-only pixels are real water.
+## Why five models instead of one
+Different seeds produce different fitted predictions for the same inputs. Averaging modestly improved benchmark performance and reduced reported ECE. Keeping all five masks gave us five road scenarios. Shared architecture and training data can produce shared mistakes.
+## Is four out of five an 80 percent probability
+It is 80% agreement among the five models in the stated scenario protocol. The members share data and assumptions. Turning that agreement into a real-world probability would require demonstrating calibration against observed conditions at the relevant location and outcome level.
+## How does temperature scaling differ from the probability threshold
+Temperature changes confidence scores by scaling logits, using a held-out calibration objective. A threshold turns a score into a hard class label. We selected a segmentation threshold of 0.35 on validation. The documented run did not fit a temperature.
+# Rapid questions on graph routing
+## How is a road blocked
+For each member, we sample approximately every five metres along the endpoint line and four offsets across a 20 m strip. An edge is removed if more than 20% of the sampled positions are flooded. Tagged bridges are exempted. There are sensitivity outputs at 10% and 40%.
+## Why Dijkstra
+Edge lengths are nonnegative and differ, so Dijkstra can find the shortest route by distance. Starting at all destinations solves the nearest-facility version efficiently on the undirected graph. If only a yes-or-no connection were needed, connected components would give the same reachability.
+## Why cannot a flood just close a road everywhere it touches
+A single intersecting raster pixel can reflect noise, a shoulder, a mixed shoreline or alignment error. A strip share is a transparent statistical rule. It is still a heuristic, and the 10% to 40% sensitivity shows how consequential the threshold is.
+## Why use population squares instead of villages
+Building-cluster population allocation was incomplete. The final approach uses a regular 500 m grid and a population-weighted origin point from WorldPop. The name of the notebook is historical. The counts are from squares and are defined at their modeled origin, rather than individually interviewed residents.
+## Why a health facility type filter
+The endpoint should represent the services included in the study. Broad and narrow destination sets answer different questions. The executed main run contains 205 counted mapped facilities. Their availability and capacity during the flood were assumed for the routing exercise.
+# Answers to skeptical questions
+## Did you measure how many people actually lost health care
+We estimated road network reachability for mostly dry population squares. The model lacks observations of road passability, boat routes, opening hours and actual mobility. Exact figures represent model output under stated assumptions.
+## Is 0.6974 the Assam accuracy
+That score is from benchmark test chips against curated masks. In Assam the three-of-five filtered map agreed with the visual reference layer at 0.280 IoU. Different local references and targets make direct comparison inappropriate.
+## Why do the two flood area tables differ
+The report's approximately 178, 348 and 670 km² are clipped to the three study districts. The raster summary's approximately 294, 579 and 1,153 km² use the full satellite rectangle. We reproduced both scopes using the same saved count raster.
+## If 92 roads changed why only 1,154 people
+The graph still has alternate routes for some units. Many changed edges do not unlock a path to a facility because other edges remain blocked. The critical subset restored reachability for ten eligible squares at the principal rule.
+## Should we present the sensitivity result as proof of robustness
+It supports small aggregate change under this localized perturbation. Other uncertainties are larger in the tests. Varying the road threshold changed baseline counts from 436,700 to 178,844. Geographical errors, population differences and a systematic water bias remain possible.
+# Worked exercises for the team
+## Loss and metric
+Take three valid pixels with target [1, 1, 0] and predicted probabilities [0.7, 0.4, 0.2]. At a strict threshold of 0.5, TP = 1, FN = 1 and FP = 0. IoU = 0.5 and recall = 0.5. At 0.35 both water pixels pass and dry stays dry, giving IoU = 1. Training BCE is computed on original probabilities in either threshold case.
+## Bit masks and area
+An encoded new-water value 22 is binary 10110. Models 1, 2 and 4 vote flood, giving a majority cell. If this were one of 5,000 such cells, the modeled area would be 0.5 km² at the 10 m grid.
+## Road sampling
+An edge has 40 sample points, of which 8 are flooded according to seed 0. At the 20% rule it stays open for seed 0. If one more sampled point crosses into a predicted wet pixel, the fraction becomes 22.5% and the rule closes it. Its other model flags must be inspected before making a majority road decision.
+## Population scenario
+If 800 eligible people are normally connected, 200 are cut off in the baseline majority graph and 190 remain cut off after revising the sampled pixels, a modeled route was restored for 10 people. This is a 5% change relative to the original cutoff count and 1.25% of the eligible population. State the denominator.
+# What to improve and how to test it
+## Highest priority
+Obtain independent time-matched water labels and road evidence. Review both disputed and agreed pixels, include both positives and negatives, and reserve geographically separated test tiles. Verify the roads relevant to the ten restored squares using event-date Sentinel-2 where cloud free, independent flood products, local records or field evidence. Do not reuse method-assisted labels as circular evidence of accuracy.
+## Before retraining
+Re-export raw post-date masks or probabilities before JRC and HAND for a target-matched water-only assessment. Score the filtered new-water product against separately defined temporal flood labels. Report class-specific coverage and leave ambiguity visible.
+## Next modelling experiment
+Run a controlled comparison with the same benchmark and an untouched Assam check. Compare a stronger radar baseline, BCE versus BCE plus Dice, and alternative channels or adaptation only one at a time. Test whether any change materially improves downstream road decisions.
+## Improve the access model
+Use observed road closures or depth and road-class-specific passability where available. Consider bridge approaches, facility availability, map completeness, exact road geometry, travel time and alternate routes. A better segmentation result may leave a reachability decision unchanged if it does not affect important links.

@@ -1,0 +1,9 @@
+split,uncertainty measure,AUROC (finds errors),error rate,pixels
+test,ensemble std (spread),0.7393,0.0475,20517367
+test,ensemble predictive entropy,0.7165,0.0475,20517367
+test,ensemble mutual information,0.756,0.0475,20517367
+test,single model entropy (seed 0),0.5543,0.0462,20517367
+bolivia,ensemble std (spread),0.7648,0.0713,2867815
+bolivia,ensemble predictive entropy,0.7293,0.0713,2867815
+bolivia,ensemble mutual information,0.7869,0.0713,2867815
+bolivia,single model entropy (seed 0),0.4402,0.072,2867815

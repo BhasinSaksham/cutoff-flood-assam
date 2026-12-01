@@ -1,0 +1,26 @@
+2026 source check: {'IoU_majority_flood_EE_vs_PC_in_3_districts': 0.627, 'area_EE_original': {'>=5': 177.8, '>=3': 348.1, '>=1': 670.1}, 'area_PC_copy': {'>=5': 184.7, '>=3': 355.3, '>=1': 671.1}}
+2022 late-July water km2: 679.7 | new water mid->late km2: 284.3 | coverage 1.0
+2023 late-July water km2: 976.7 | new water mid->late km2: 149.8 | coverage 1.0
+2025 late-July water km2: 695.3 | new water mid->late km2: 257.1 | coverage 1.0
+                                    version        area  km2 >=5 models  km2 >=3 models  km2 >=1 models
+                    original (no paddy fix)   Sivasagar            61.4           128.4           247.6
+                    original (no paddy fix)   Charaideo             9.8            34.5            95.1
+                    original (no paddy fix)      Jorhat           106.6           185.2           327.4
+                    original (no paddy fix) 3 districts           177.8           348.1           670.1
+        paddy fix MAIN_late_july_water_2of3   Sivasagar            53.8           109.1           202.7
+        paddy fix MAIN_late_july_water_2of3   Charaideo             9.0            31.2            83.3
+        paddy fix MAIN_late_july_water_2of3      Jorhat            74.5           138.1           254.3
+        paddy fix MAIN_late_july_water_2of3 3 districts           137.3           278.4           540.3
+            paddy fix late_july_water_all_3   Sivasagar            59.8           124.4           236.4
+            paddy fix late_july_water_all_3   Charaideo             9.7            33.7            91.4
+            paddy fix late_july_water_all_3      Jorhat            93.9           168.3           303.3
+            paddy fix late_july_water_all_3 3 districts           163.4           326.4           631.1
+            paddy fix late_july_water_any_1   Sivasagar            39.5            76.1           141.2
+            paddy fix late_july_water_any_1   Charaideo             6.9            24.3            65.1
+            paddy fix late_july_water_any_1      Jorhat            40.5            82.3           163.9
+            paddy fix late_july_water_any_1 3 districts            86.9           182.7           370.2
+paddy fix strict_new_water_same_window_2of3   Sivasagar            60.0           124.6           238.5
+paddy fix strict_new_water_same_window_2of3   Charaideo             9.4            33.1            90.8
+paddy fix strict_new_water_same_window_2of3      Jorhat            99.0           174.0           311.3
+paddy fix strict_new_water_same_window_2of3 3 districts           168.4           331.7           640.6
+saved

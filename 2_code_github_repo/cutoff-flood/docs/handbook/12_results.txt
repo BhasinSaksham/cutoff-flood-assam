@@ -1,0 +1,14 @@
+# Full benchmark results by model
+| Split and method | IoU | Dice | Precision | Recall | ECE
+% benchmark
+Pooled hard-mask metrics appear next to probability-based ECE. The fixed global VV baseline did not produce an ECE result in the run. ECE remains the same for two ensemble thresholds applied to the same underlying probabilities. Sources are the executed ensemble notebook and results_all.csv. [P5]
+# Calibration figure and error reading
+@reliability|Benchmark test reliability diagram saved by the ensemble notebook.
+A line closer to the diagonal shows better agreement of average predicted probabilities with observed frequencies in those bins. The benchmark ECE for the ensemble is 0.0220 compared with mean member ECE of 0.0267. Near-empty bins can give unstable apparent differences. A class-wise and geography-specific assessment would be useful when transferring to an event with different land cover.
+## Connect the visual to a viva answer
+If an examiner asks whether we calibrated Assam, state that the calibration check used labelled benchmark splits. The local reference is an interpretation of radar on selected tiles, with unsure labels excluded. The project did not establish geographically valid probability calibration for the Assam access outcomes.
+# Disagreement figure and reading guide
+@dispute|The three tiles with the most model-only water pixels in the visual comparison.
+The first four views show paired observations and both polarizations. The vote panel shows the five models' filtered July-water votes. The right panel compares model and reference and distinguishes unsure areas. Read the legend before drawing a water conclusion. A disagreement can reflect proxy error, a real model error or ambiguity in the signal or target.
+## How to use this in the viva
+Use one row to show why a visually hard case can have five agreeing models. Then distinguish the local 26-tile agreement, the 437-pixel scenario and any independent passability check. A narrow water-marked corridor can matter greatly to a route, while large disagreements elsewhere can have little effect on the graph.

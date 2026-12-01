@@ -1,0 +1,106 @@
+# Representing roads as a graph
+A graph is a set of nodes and edges. Here a node is a mapped road junction, an OSM point on a road, or a graph endpoint. An edge is a road stretch between nodes. Its weight is length in metres. A path is a sequence of connected edges, and a connected component is a group in which a path exists between every pair of nodes.
+## Why geometry and topology both matter
+Geometry gives the location, bounding area and spatial overlap with the raster. Topology tells which stretches connect. Two lines that meet in a picture could be on different levels and lack a graph junction. Deleting an edge from the network changes topology. Removing the same amount of road length in different places can have very different consequences.
+## The Step 7 network
+The archive records the northeastern India OSM extract dated 12 November 2026. The code keeps mapped public road-like classes needed for the task and excludes footway, pedestrian, steps and several other listed types. Tracks and paths can remain, so a graph path need not be suitable for all vehicles. There are 530,940 junctions and 538,703 road stretches in the exported graph used by the executed Step 8 notebook.
+## Why the study box extends beyond district boundaries
+A route for a household near an administrative border can legitimately reach a nearby facility in another district. Restricting the graph to one district at a time would cut those options at artificial boundaries. The population reporting filter and graph boundary therefore serve distinct purposes. [P7–P8]
+# Facilities and the normal network
+## What counts as a destination
+Step 7 stores 228 candidate facilities. Of these, 222 carry the on-network flag. The executed Step 8 lists 205 counted facilities after applying facility kinds, name exclusions, network status and valid node indices. Hospital, centre, clinic and doctors are the accepted kinds in the saved run configuration. The rule explores geographical access to any counted facility.
+## Why a facility is represented by a junction
+The facility point is associated with a nearby recorded road node so the network can route to it. Some tagged points fall too far from mapped roads or may be specialties that the analysis intends to omit. Candidate exclusion logs overlap in their categories, so adding those counts can overstate the number dropped.
+## What the model assumes about facilities
+A counted facility is available as a destination at its attached junction. Its opening hours, occupancy, staffing, services, access gate and flood damage are not modeled. The question concerns graph reachability to mapped facilities. A reachable doctor and a reachable hospital are both destinations in the principal rule.
+## The dry baseline
+The same road graph without flood edge removals gives a normal-route baseline. The executed notebook found that 96.7% of junctions could reach a counted facility under the normal graph. People unable to join a normally reachable junction within the snapping limit are reported separately.
+# The earlier building cluster method
+Step 7 downloaded Google Open Buildings v3 footprints from the two published tiles that cover the study box. The workflow used point coordinates, a minimum recorded building confidence of 0.7, district boundaries and a 100 m grouping distance. DBSCAN with a minimum of one sample groups points connected by chains of near-neighbour links. A cluster is a geometric unit and may differ from a village name or administrative boundary.
+## Allocation to footprints
+The earlier population method assigned each positive WorldPop cell's count evenly across detected buildings that fell within it. A cell with people and no eligible detected building could not place its population. The run recorded a WorldPop allocation share of about 0.31 for the study box. Clusters also linked dense urban areas into large settlement groups.
+| Earlier exported district | Clusters | People assigned | People with no road access
+| Charaideo | 4,591 | 166,459 | 25,324
+| Jorhat | 5,266 | 338,195 | 47,378
+| Sivasagar | 5,093 | 244,009 | 35,870
+## Why it was replaced
+The project question requires a transparent population denominator. Aggregating the population grid directly removes the dependency on detecting a building in every populated cell. The earlier graph, facilities and district layers still supplied useful inputs. The old cluster table, which has 14,950 groups, represents the preliminary method.
+# How 500 metre population squares are made
+Step 8 reads the study window of the WorldPop India 2020 constrained population raster. It drops negative, missing and non-finite pixel values. For each populated pixel it finds the pixel center in geographic coordinates, transforms it to UTM metres, and assigns the pixel's population by the center to a fixed 500 m cell using floor division.
+! grid_x = floor(easting / 500)
+! grid_y = floor(northing / 500)
+For each square, the original pixel population values are summed. The representative point is the population-weighted centroid of their coordinate locations, which may differ from the geometric center. The run filters very low-population cells via a configured minimum, rounds square people in the output, and assigns each square's point to a district. Aggregating population counts differs from averaging population density.
+| District | People in the resulting units
+| Charaideo | 488,406
+| Jorhat | 915,816
+| Sivasagar | 809,708
+| Total across 17,899 squares | 2,213,930
+## An example of weighted location
+At eastings 50 m and 450 m, population counts 80 and 20 produce a weighted representative easting of (80 × 50 + 20 × 450)/100 = 130 m. The method places the origin nearer the more populated part of that square.
+# Snapping a population square to the road
+Snapping associates a population representative point with a graph node so graph algorithms can start there. The notebook uses a cKDTree, a spatial data structure for fast nearest-point queries, on junctions that can reach a facility in the normal graph. It separately queries a tree over all junctions for the map-gap diagnostic.
+## Eligibility on a normal day
+The nearest normally connected node must be within 500 m under the principal analysis. A nearby mapped junction on a disconnected spur is not a usable starting node by itself. If some mapped junction is near but the nearest connected junction is too far, the square is flagged as a likely map gap. An actual access track could still be missing from the map.
+## Two nearby totals in the run
+The original snap check logged 7,418 squares and 735,425 people outside the exact 500 m criterion. The summary table reapplies the criterion to snap_m rounded to one decimal and reports 735,217 people as outside the reporting cutoff. Those two displayed counts differ by 208. This is consistent with a boundary effect from the rounded field. The final results table has 1,367,333 eligible people in mostly dry squares with normal access.
+## The route length from a square
+Normal route length from the square includes its snap offset for one diagnostic. Full detour comparison in Step 8 uses network distances at the snapped node. Straight-line snapping can cross a river, field or barrier and is a proxy for the first part of the journey.
+# Turning flood pixels into blocked edges
+## The main rule
+For each edge and each model separately, estimate the fraction of road sample positions predicted flooded. Block the edge if the fraction is strictly greater than 0.20. Run 0.10 and 0.40 as sensitivity checks. A segment at exactly 20% remains open at the main cut. Tagged bridge edges have their sampled flooded share set to zero before thresholding.
+## What the Step 8 code does
+Use the straight line between the saved endpoint nodes. Its length determines n = max(ceil(length/5), 1) + 1 along-road positions including endpoints. At each position, sample at transverse offsets −7.5, −2.5, +2.5 and +7.5 m around the line. Read the matching 10 m raster cells via the inverse affine transform and floor indexing. Count each sampled position, even when multiple positions hit the same raster cell.
+## Example of strict comparison
+If 4 of 20 positions are flooded, the share is 0.20 and the edge stays open under the main rule. If 5 positions are flooded, the share is 0.25 and the edge is removed. The absolute physical meaning depends on road width, raster errors, water depth, surface and vehicle type.
+## Limitations of the geometry
+The geometry sampled in Step 8 is the endpoint chord. It can differ from the actual curved road line. The earlier strip-center audit used the stored geometry and count of distinct valid pixel centers instead. This difference matters when comparing its 106-to-4 result with the Step 8 rerun. [P8, P12]
+# Dijkstra and the multi source trick
+Dijkstra's algorithm finds shortest paths on a graph with nonnegative weights. It starts some nodes with distance zero, maintains tentative distances, picks the smallest unsettled one and tries to improve its neighbours. If there is no path to a node, its distance stays infinite. The method uses metres as the edge cost.
+## Why multi source is efficient
+Starting from every facility at zero is equivalent to creating one new source with a zero-cost connection to every facility. Distances returned at each road node are the distance to the nearest facility. The graph is treated as undirected in Step 8, so the distance from a facility to an origin equals the distance from that origin to that facility.
+## How the graph is stored
+The code indexes OSM junction IDs as integer positions. It removes flooded edges for each scenario, represents remaining connections by their endpoints and length, and uses the minimum length among parallel connections. A sparse matrix stores edges without needing a dense node-by-node table. SciPy's min_only Dijkstra returns the nearest-source distance at all nodes in one calculation.
+## Worked route change
+Suppose the normal path A → B → clinic is 1 km and another A → C → clinic path is 3 km. Losing A → B raises the shortest route to 3 km, a factor-of-three detour. Losing both outgoing links disconnects A. A hospital can remain open while its access route fails.
+> Viva prompt. Why is breadth-first search insufficient for finding the shortest distance with different road lengths?
+# Modeled route labels and eligibility
+| Label | Exact interpretation in the project
+| No road access | The origin is outside the specified connection distance on the normal network
+| Reachable | At least one path survives under the scenario
+| Long detour | A finite network route is at least twice the normal network distance, with a small denominator guard
+| Cut off | Normally eligible and no path survives under the scenario
+A square belongs to the mostly-dry population headline if the rounded share of majority flood pixels in its 500 m square is below 0.25 and its road connection passes the cutoff. This permits some wet pixels in a mostly dry square. The saved run reported 184,743 people in squares at least 25% flooded overall. Among people meeting the reporting snap criterion, 111,380 are excluded from the headline as living in such squares.
+## Why define mostly dry
+A separate condition gives a clearer question about people stranded by routes in areas not predominantly inundated according to the chosen map. A humanitarian flood-impact total would also consider directly inundated homes, displacement, refuge and routes other than roads.
+## Detour interpretation
+The code reports ratios and statuses for graph distance. It does not model traffic or vehicle speeds. An infinite distance means no mapped graph path under the scenario. Report the count or the status, rather than treating infinity as a realistic trip length.
+# Main population results
+| District | Cut off in zero models | One or two | Three or four | All five
+| Charaideo | 212,528 | 43,288 | 57,468 | 45,980
+| Jorhat | 340,932 | 55,132 | 78,887 | 57,337
+| Sivasagar | 306,151 | 60,662 | 44,480 | 64,488
+| Total | 859,611 | 159,082 | 180,835 | 167,805
+This table counts eligible mostly dry population after routing each of the five model graphs at the 20% blockage rule. The denominator is 1,367,333. Any model gives 507,722, all five gives 167,805 and one through four gives 339,917. Three or more model outcomes give 348,640.
+## Headline majority-road estimate
+The graph formed from edges blocked by a majority of member road flags produces 314,899 people cut off, roughly 23.0% of the eligible mostly dry population. The baseline majority-road district values are Charaideo 88,351, Jorhat 122,656 and Sivasagar 103,892.
+## Why report whole numbers carefully
+The numbers are exact sums from the saved gridded output and routing logic. Input WorldPop counts are estimates, and road and flood assumptions are uncertain. Rounded values such as about 315,000 communicate the appropriate precision for a slide while the technical appendix can preserve the exact computed counts.
+# Road thresholds and snap distance
+| Snap limit | Road blocked above | Eligible mostly dry | Majority-road cut off | All five | Any model
+| 500 m | 10% | 1,367,333 | 436,700 | 265,672 | 653,970
+| 500 m | 20% | 1,367,333 | 314,899 | 167,805 | 507,722
+| 500 m | 40% | 1,367,333 | 178,844 | 69,917 | 381,778
+| 1,000 m | 10% | 1,744,783 | 595,864 | 375,007 | 875,669
+| 1,000 m | 20% | 1,744,783 | 439,744 | 241,626 | 684,135
+| 1,000 m | 40% | 1,744,783 | 255,050 | 99,200 | 422,755
+## Read the comparisons correctly
+At fixed maximum snap distance, increasing the road threshold keeps more edges open. The eligible population is fixed in those comparisons, so the 257,856-person majority gap between 10% and 40% isolates that particular scenario change. At a 1,000 m snap limit, additional origins qualify. A higher cutoff count can reflect that changed denominator as well as the flood graph.
+## Additional sensitivities recorded
+The progress deck reports approximately 346,000 with a hospital-plus-health-centre destination set and 461,000 with hospitals only, compared with the 315,000 all-counted-facility baseline. The facility-restriction experiment's cell-level outputs were not in the saved Step 8 table. Treat these as slide-reported supporting comparisons. [P2, P8]
+# How to read the access map
+@route|Executed Step 8 map. Population points represent 500 m units and their colors summarize the five separately routed scenarios.
+The gray points mark reachable origins under the display logic. Blue marks no normal mapped road access, and green facility symbols mark modeled destinations. The isolation legend records the number of member graphs that classify a square as cut off. The plot shows spatial context. Use the masked tabular results for counts restricted to mostly dry eligible squares.
+## Why a figure is not a routing log
+The drawn marker sits at a population-weighted point, not an individual home or a line along the chosen route. Marker size and color are visual encodings. The exact population estimate comes from the underlying GeoPackage table and its selection criteria.
+## Useful checks before a presentation
+Confirm the legend separates no-normal-access from flood-induced cutoff. Check that the printed geography agrees with the map extent and that the date is attached to the event observation. If someone points to a location, identify whether its mark conveys ensemble route outcome, one graph scenario or geographic coverage.

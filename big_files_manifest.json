@@ -1,0 +1,314 @@
+[
+ {
+  "asset": "4_input_data__aux_jrc_hand.tif",
+  "path": "4_input_data/aux_jrc_hand.tif",
+  "bytes": 61347696,
+  "what": "Permanent-water map + height above nearest stream"
+ },
+ {
+  "asset": "4_input_data__s1_post_20260729.tif",
+  "path": "4_input_data/s1_post_20260729.tif",
+  "bytes": 425823339,
+  "what": "Radar image DURING the flood (29 Jul 2026)"
+ },
+ {
+  "asset": "4_input_data__s1_pre_20260717.tif",
+  "path": "4_input_data/s1_pre_20260717.tif",
+  "bytes": 425770768,
+  "what": "Radar image of the area BEFORE the flood (17 Jul 2026)"
+ },
+ {
+  "asset": "5_outputs__step4_trained_models__models__unet_seed0.pth",
+  "path": "5_outputs/step4_trained_models/models/unet_seed0.pth",
+  "bytes": 97907687,
+  "what": "Trained water-detector model (team ensemble member)"
+ },
+ {
+  "asset": "5_outputs__step4_trained_models__models__unet_seed1.pth",
+  "path": "5_outputs/step4_trained_models/models/unet_seed1.pth",
+  "bytes": 97907687,
+  "what": "Trained water-detector model (team ensemble member)"
+ },
+ {
+  "asset": "5_outputs__step4_trained_models__models__unet_seed2.pth",
+  "path": "5_outputs/step4_trained_models/models/unet_seed2.pth",
+  "bytes": 97907687,
+  "what": "Trained water-detector model (team ensemble member)"
+ },
+ {
+  "asset": "5_outputs__step4_trained_models__models__unet_seed3.pth",
+  "path": "5_outputs/step4_trained_models/models/unet_seed3.pth",
+  "bytes": 97907687,
+  "what": "Trained water-detector model (team ensemble member)"
+ },
+ {
+  "asset": "5_outputs__step4_trained_models__models__unet_seed4.pth",
+  "path": "5_outputs/step4_trained_models/models/unet_seed4.pth",
+  "bytes": 97907687,
+  "what": "Trained water-detector model (team ensemble member)"
+ },
+ {
+  "asset": "5_outputs__step6_flood_maps__prob_post_mean.tif",
+  "path": "5_outputs/step6_flood_maps/prob_post_mean.tif",
+  "bytes": 49007968,
+  "what": "Assam water-probability / uncertainty map (5-model ensemble)"
+ },
+ {
+  "asset": "5_outputs__step6_flood_maps__prob_post_std.tif",
+  "path": "5_outputs/step6_flood_maps/prob_post_std.tif",
+  "bytes": 53098659,
+  "what": "Assam water-probability / uncertainty map (5-model ensemble)"
+ },
+ {
+  "asset": "5_outputs__step6_flood_maps__prob_pre_mean.tif",
+  "path": "5_outputs/step6_flood_maps/prob_pre_mean.tif",
+  "bytes": 47938465,
+  "what": "Assam water-probability / uncertainty map (5-model ensemble)"
+ },
+ {
+  "asset": "5_outputs__step7_road_network__network.gpkg",
+  "path": "5_outputs/step7_road_network/network.gpkg",
+  "bytes": 309059584,
+  "what": "Road network of the study area (OpenStreetMap)"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20220707.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20220707.tif",
+  "bytes": 423094825,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20220719.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20220719.tif",
+  "bytes": 423052901,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20230714.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20230714.tif",
+  "bytes": 423997595,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20230726.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20230726.tif",
+  "bytes": 423385276,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20250715.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20250715.tif",
+  "bytes": 422929933,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20250727.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20250727.tif",
+  "bytes": 423180949,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20260717.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20260717.tif",
+  "bytes": 424038421,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__inputs_past_radar__s1rtc_20260729.tif",
+  "path": "8_paddy_correction/inputs_past_radar/s1rtc_20260729.tif",
+  "bytes": 424028589,
+  "what": "Past-year radar image used for the rice-field check"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20220707.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20220707.tif",
+  "bytes": 41485367,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20220719.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20220719.tif",
+  "bytes": 43517576,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20230714.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20230714.tif",
+  "bytes": 50145870,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20230726.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20230726.tif",
+  "bytes": 46129509,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20250715.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20250715.tif",
+  "bytes": 41377405,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20250727.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20250727.tif",
+  "bytes": 41401621,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20260717.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20260717.tif",
+  "bytes": 50116280,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "8_paddy_correction__outputs__pred__prob_mean_s1rtc_20260729.tif",
+  "path": "8_paddy_correction/outputs/pred/prob_mean_s1rtc_20260729.tif",
+  "bytes": 51220439,
+  "what": "Model water probability for a past-year date (rice-field check)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce__unet_seed0.pth",
+  "path": "9_dl_experiments/models/bce/unet_seed0.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce__unet_seed1.pth",
+  "path": "9_dl_experiments/models/bce/unet_seed1.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce__unet_seed2.pth",
+  "path": "9_dl_experiments/models/bce/unet_seed2.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce__unet_seed3.pth",
+  "path": "9_dl_experiments/models/bce/unet_seed3.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce__unet_seed4.pth",
+  "path": "9_dl_experiments/models/bce/unet_seed4.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce_dice__unet_seed0.pth",
+  "path": "9_dl_experiments/models/bce_dice/unet_seed0.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce_dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce_dice__unet_seed1.pth",
+  "path": "9_dl_experiments/models/bce_dice/unet_seed1.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce_dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce_dice__unet_seed2.pth",
+  "path": "9_dl_experiments/models/bce_dice/unet_seed2.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce_dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce_dice__unet_seed3.pth",
+  "path": "9_dl_experiments/models/bce_dice/unet_seed3.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce_dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__bce_dice__unet_seed4.pth",
+  "path": "9_dl_experiments/models/bce_dice/unet_seed4.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (bce_dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__dice__unet_seed0.pth",
+  "path": "9_dl_experiments/models/dice/unet_seed0.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__dice__unet_seed1.pth",
+  "path": "9_dl_experiments/models/dice/unet_seed1.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__dice__unet_seed2.pth",
+  "path": "9_dl_experiments/models/dice/unet_seed2.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__dice__unet_seed3.pth",
+  "path": "9_dl_experiments/models/dice/unet_seed3.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__models__dice__unet_seed4.pth",
+  "path": "9_dl_experiments/models/dice/unet_seed4.pth",
+  "bytes": 97907284,
+  "what": "Model from the loss experiment (dice loss)"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_bce_bolivia.npz",
+  "path": "9_dl_experiments/outputs/probs_bce_bolivia.npz",
+  "bytes": 27939824,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_bce_dice_local_bolivia.npz",
+  "path": "9_dl_experiments/outputs/probs_bce_dice_local_bolivia.npz",
+  "bytes": 27871423,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_bce_dice_local_test.npz",
+  "path": "9_dl_experiments/outputs/probs_bce_dice_local_test.npz",
+  "bytes": 167637946,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_bce_dice_team_bolivia.npz",
+  "path": "9_dl_experiments/outputs/probs_bce_dice_team_bolivia.npz",
+  "bytes": 28412051,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_bce_dice_team_test.npz",
+  "path": "9_dl_experiments/outputs/probs_bce_dice_team_test.npz",
+  "bytes": 167449813,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_bce_test.npz",
+  "path": "9_dl_experiments/outputs/probs_bce_test.npz",
+  "bytes": 169744674,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_dice_bolivia.npz",
+  "path": "9_dl_experiments/outputs/probs_dice_bolivia.npz",
+  "bytes": 21994532,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__outputs__probs_dice_test.npz",
+  "path": "9_dl_experiments/outputs/probs_dice_test.npz",
+  "bytes": 136038771,
+  "what": "Saved model predictions for the uncertainty experiment"
+ },
+ {
+  "asset": "9_dl_experiments__data.zip",
+  "path": "9_dl_experiments/data.zip",
+  "bytes": 732265657,
+  "what": "Sen1Floods11 benchmark images + expert labels (unzips into 9_dl_experiments/data/)"
+ }
+]

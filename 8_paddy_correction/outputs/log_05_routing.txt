@@ -1,0 +1,45 @@
+Excluded by original dry distances: ['Erc Eye Care Hub Hospital', 'Nilax Multispeciality Clinic & Diagnostic Centre']
+Remaining facility candidates: 210 expected 205
+Mostly-dry squares reproduced; after paddy fix 454 more squares are mostly dry
+All saved road flags and blocked shares reproduced
+10 remaining candidates after baseline majority routes 210
+20 remaining candidates after baseline majority routes 210
+40 remaining candidates after baseline majority routes 210
+Name filter matches saved dry routes: True
+Dry routes matching: 10481 of 10481
+Reviewed components with candidate-dependent reachability: 1
+Facility candidates involved: [['Salikihat SHC']] | people whose status could depend on that choice (max over thresholds): 1468
+Original route classifications match at 10%; majority road flags: 22441 20572
+Original route classifications match at 20%; majority road flags: 17274 15745
+Original route classifications match at 40%; majority road flags: 10755 9715
+ road_blockage_threshold_pct  district                          measure  eligible_people_original  cut_off_original  cut_off_paddyfix_same_squares  eligible_people_paddyfix  cut_off_paddyfix_updated_dry_squares  squares_reconnected
+                          20 Charaideo              Majority road flags                    359264             88351                          85587                    360819                                 86594                   24
+                          20    Jorhat              Majority road flags                    532288            122656                         114494                    548382                                123204                   83
+                          20 Sivasagar              Majority road flags                    475781            103892                          99527                    483685                                101909                   43
+                          20     Total              Majority road flags                   1367333            314899                         299608                   1392886                                311707                  150
+                          20 Charaideo       Cut off in all five models                    359264             45980                          37249                    360819                                 37563                   73
+                          20    Jorhat       Cut off in all five models                    532288             57337                          56047                    548382                                 59490                   13
+                          20 Sivasagar       Cut off in all five models                    475781             64488                          58218                    483685                                 59731                   63
+                          20     Total       Cut off in all five models                   1367333            167805                         151514                   1392886                                156784                  149
+                          20 Charaideo    Cut off in at least one model                    359264            146736                         142159                    360819                                143434                   28
+                          20    Jorhat    Cut off in at least one model                    532288            191356                         187410                    548382                                198254                   43
+                          20 Sivasagar    Cut off in at least one model                    475781            169630                         166538                    483685                                170590                   22
+                          20     Total    Cut off in at least one model                   1367333            507722                         496107                   1392886                                512278                   93
+                          20 Charaideo Cut off in at least three models                    359264            103448                          94058                    360819                                 95065                   57
+                          20    Jorhat Cut off in at least three models                    532288            136224                         110014                    548382                                118724                  242
+                          20 Sivasagar Cut off in at least three models                    475781            108968                         102229                    483685                                104611                   63
+                          20     Total Cut off in at least three models                   1367333            348640                         306301                   1392886                                318400                  362
+ road_blockage_threshold_pct district                          measure  eligible_people_original  cut_off_original  cut_off_paddyfix_same_squares  eligible_people_paddyfix  cut_off_paddyfix_updated_dry_squares  squares_reconnected
+                          10    Total              Majority road flags                   1367333            436700                         426006                   1392886                                440546                   81
+                          10    Total       Cut off in all five models                   1367333            265672                         237831                   1392886                                245884                  242
+                          10    Total    Cut off in at least one model                   1367333            653970                         624420                   1392886                                642744                  180
+                          10    Total Cut off in at least three models                   1367333            462089                         445629                   1392886                                459882                  119
+                          20    Total              Majority road flags                   1367333            314899                         299608                   1392886                                311707                  150
+                          20    Total       Cut off in all five models                   1367333            167805                         151514                   1392886                                156784                  149
+                          20    Total    Cut off in at least one model                   1367333            507722                         496107                   1392886                                512278                   93
+                          20    Total Cut off in at least three models                   1367333            348640                         306301                   1392886                                318400                  362
+                          40    Total              Majority road flags                   1367333            178844                         167951                   1392886                                175702                   96
+                          40    Total       Cut off in all five models                   1367333             69917                          61903                   1392886                                 64853                   72
+                          40    Total    Cut off in at least one model                   1367333            381778                         346311                   1392886                                358462                  302
+                          40    Total Cut off in at least three models                   1367333            204217                         188323                   1392886                                196340                  134
+ROUTING DONE

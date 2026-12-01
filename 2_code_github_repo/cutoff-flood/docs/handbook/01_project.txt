@@ -1,0 +1,63 @@
+# The CUTOFF question
+## One sentence for the viva
+Given two satellite radar images and a road map, we estimate how many people in mostly dry 500 m population squares could reach a health facility under normal mapped conditions but lose all modeled road routes during the July 2026 flood. We repeat the routing under five flood maps to see how much the answer changes.
+## Why this matters
+Flood water can occupy a small part of a transport network and still split it at a crossing or junction. The hospital building and the population square may both be dry. The relevant thing to test is whether at least one continuous route remains. Mapping water is one intermediate step. Testing reachability converts a map into an access outcome.
+## What does a result mean
+The majority-road scenario estimated 314,899 people cut off under the reference road rule. This is a sum of WorldPop estimates over eligible squares for which the graph had no path to a counted facility. It is neither a door-to-door survey nor a count of people in flood water. The event analysis is a snapshot, with a radar observation on 29 July compared with 17 July.
+## How to read the project
+The benchmark evaluates how a water model performs on labelled images. The Assam comparison tests agreement with local visual interpretations of radar. The routing tests ask how predictions and road assumptions affect access. Each comparison has its own reference and denominator. Explain those before quoting a number.
+> Viva prompt. A community can be dry and cut off. Show this with a two-road example and name the exact baseline for deciding it lost access.
+# How the project changed
+## From GridGuard to CUTOFF
+The early project discussion explored flood risk to electricity infrastructure, including mapping exposure and using it to anticipate disruption. The team then narrowed the target to a consequence that could be represented directly with an available graph and a clear outcome. Health facilities and roads provide a route problem. The earlier electricity idea would have required a defensible link from exposure to electrical failure and network consequences.
+## How the scope became testable
+The flood case study settled on Sivasagar, Charaideo and Jorhat in Upper Assam. A feasibility check assessed mapped roads and facility coverage, then another assessed usable Sentinel-1 acquisitions. A small training experiment made sure a preprocessing, loss and evaluation loop could run. The literature review connected those pieces and made uncertainty propagation an explicit goal.
+## Changes driven by evidence
+A June radar baseline produced more apparent new water, including field-shaped patterns associated with seasonal water. The same-orbit 17 July acquisition gave a closer reference. Settlements made by clustering building footprints captured only about 31% of WorldPop in the study box at the allocation stage. The final routing notebook switched to population squares. The model was trained once on the benchmark and deployed to Assam without a demonstrated target-region retraining run.
+## Where this history comes from
+The 94-page project conversation records design debates, feasibility checks, training and the export handoff. The later notebook outputs, mapping files and progress presentation establish that real inference and routing actually ran. A proposal in the conversation belongs in the history of decisions, even if its experiment was never run. [P1–P8]
+# Project timeline and run order
+| Stage | Decision or verified output
+| Idea and feasibility | Move from power exposure to road access. Check roads, facilities and radar coverage.
+| Pilot training | Train a small U-Net against a train-fitted VV Otsu baseline.
+| Ensemble training | Train five U-Nets and evaluate official validation, test and Bolivia splits.
+| Assam inputs and inference | Export the 17 and 29 July scenes, align auxiliary grids and make five flood maps.
+| Network build | Construct OSM road graph, road strips, facility points and district layers.
+| Population routing | Build 500 m WorldPop units and route under dry and flood scenarios.
+| Local review | Compare filtered July water to 26-tile visual labels and an additional 650-point visual sample.
+| Sensitivity rerun | Treat 437 disputed road-strip pixels as dry for the road test and reroute the original population units.
+## Chronology versus dependency
+Steps 6 and 7 can run independently because one makes flood maps and the other makes roads and facility layers. Step 8 depends on both. The ensemble must be trained first, while exporting Assam radar requires the scene decision from Step 2. Step 9 makes viewable products and is separate from Step 8 computation.
+## Source checkpoints
+The literature and datasets notes are dated 9 November 2026. The network archive records a 12 November 2026 OSM extract. The saved Colab route run and later audit provide the final reproducible population and sensitivity results. The chronology of working copies and chat discussion is less reliable than filenames plus saved outputs for deciding what finished.
+# What goes into the pipeline
+| Layer | Role | Provenance
+| Sen1Floods11 expert chips | Train and benchmark pixel classification | Public curated SAR chips and masks
+| Sentinel-1 VV and VH | Before and during observations | Earth Engine COPERNICUS/S1_GRD
+| JRC occurrence | Remove historically persistent water | Landsat-derived Global Surface Water
+| MERIT Hydro HAND | Remove high-above-drainage candidates | Terrain-derived elevation above drainage
+| OpenStreetMap | Roads, graph junctions, facilities and district boundaries | Dated northeast India extract and boundary queries
+| Google Open Buildings | Earlier settlement-building experiment | Two v3 tiles with ID prefixes 373 and 375
+| WorldPop 2020 | Population estimates aggregated into 500 m squares | India constrained gridded population raster
+| Visual radar labels | Local agreement and disputed-road scenario | visual label layer, separate rule comparison, additional point review
+| Official situation reporting | Context and potential area-level comparison | ASDMA affected areas, with reporting definitions
+## What counts as an input to the neural network
+The U-Net accepts two radar channels at a time. JRC, HAND, the earlier date comparison, OSM and WorldPop enter in separate downstream stages. A reader who learns that distinction can explain why changing a road threshold alters affected population without retraining the neural network.
+# What the project actually answers
+## Three levels of evidence
+On Sen1Floods11 we have expert masks and a set of benchmark splits. The tuned ensemble achieved test water IoU 0.6974 and Dice 0.8217. On the local review tiles we have interpretations of radar and optional unsure labels. The model had only 0.280 IoU against the full-tile visual reference layer at three votes. On the transport side we have modeled access, tied to the road graph and designed blockage scenarios.
+## The principal numerical story
+Within the three districts, 177.87 km² was identified as newly flooded by all five models, 348.21 km² by at least three and 670.07 km² by at least one. The majority-road access estimate was 314,899. Reporting at least one or all five of the separately routed model outcomes gives 507,722 and 167,805, respectively. The 437-pixel road scenario moved the majority-road estimate to 313,745.
+## What is someone exposed to
+Surface water describes a pixel. Road flooding is a share of sample points. A route exists when the graph contains a path. A person belongs to a weighted square. The study links these stages. Errors in any of them can matter. Observed passability, actual ambulance travel, service capacity and individual trips need their own evidence.
+> If asked for the contribution, say that we propagated alternative flood maps through a fixed routing workflow and quantified sensitivity to the blockage rule and a localized review.
+# Where to begin studying
+## If you have only thirty minutes
+Read the project question, data roles, BCE and Dice chapters, metric definitions, the three kinds of majority, and the results and limitations at the end. Say each formula in English once. Then explain a chain from one radar pixel to one estimated population unit without relying on the visual diagram.
+## If you have two hours
+Review the radar and grid chapters first. Work the loss and IoU examples with a pencil. Read the benchmark outputs and the Step 6 and Step 8 recipes. Compare the two Assam visual score protocols and rehearse why the 92 changed road flags translated to 10 restored squares.
+## If the examiner wants to inspect the code
+Use the notebook and cell guide in the last part. The notebook names with random Kaggle IDs are cross-referenced to project steps. Compare source cells with saved CSV outputs. Re-running a notebook under a new configuration may change its output, so historical results are tied to the retained run.
+## What each team member should be able to explain
+Every member should explain the input, target, train-valid-test split and compound loss. Then each should know how the map is thresholded, what makes an edge blocked, how Dijkstra answers the road question, and why the headline is a scenario estimate. The last section gives questions, model answers and short exercises.

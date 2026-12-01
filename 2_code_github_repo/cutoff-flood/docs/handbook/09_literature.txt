@@ -1,0 +1,85 @@
+# What the literature review was for
+The project review brought together three strands of research, each with a different outcome. Flood mapping papers estimate where water is. Uncertainty papers ask whether probabilities and variations in predictions are informative. Accessibility papers ask how closing or slowing roads changes access to facilities. Joining those stages is the practical research question in this project.
+## How to read the evidence
+The original discussion highlighted papers and possible choices. This handbook revisits representative original articles, author manuscript records, proceedings and official product descriptions. The method links below distinguish what those sources establish, why the team discussed them and what the CUTOFF code actually implements.
+## The gap we can defend
+We implemented a transferable workflow for one Upper Assam flood case, carrying five deep-model masks through the same road and population model. We compare a pixel disagreement audit, a road-sampling audit and population-level sensitivity. The reviewed literature already contains flood accessibility, scenario modeling and radar ensemble uncertainty. A defensible claim is the specific case-study combination and its measured consequences. A global first claim would require a broader systematic search and a precise definition of prior art.
+## How to prepare for literature questions
+For each paper explain its input, decision rule, output denominator and one design consequence for CUTOFF. A numeric result is useful when it illustrates a mechanism. Its value cannot be carried over to Assam without matching the geography, network model and measure.
+# Pakistan and why topology matters
+Khan, Lauer and Marwan analysed the 2025 monsoon floods in Sindh and Punjab. They combined satellite-derived inundation and a road graph, treated segments with at least 60% inundation as unusable, and measured shortest-path access between facilities and district headquarters at distance limits. Their reported mechanism is that a small number of edge failures can fragment connectivity more than their length might suggest. [R1]
+## Evidence the team highlighted
+About 0.6% of major road segments were classified unusable in that study. At the 5 km threshold the paper reported 84.8% and 75.9% facility inaccessibility in the two provinces, respectively. These are study-specific outcomes under its definition. The endpoints, geography, denominator and threshold are different from our Assam population count.
+## How it influenced the project
+The literature discussion used the paper as an example of why a flooded-road percentage is insufficient to describe access. We construct a graph and test whole routes. We also compare threshold choices rather than translating the paper's 60% into a universal passability rule.
+## Examine the direction of the effect
+This example explains why a few blocked edges can sometimes have large consequences. Our localized review changed 92 graph flags and restored access for a relatively small population. Both outcomes can occur because the locations and redundancy of the affected edges are what matter.
+# Kenya and the choice of outcome
+Robert and colleagues modelled healthcare accessibility during the 2024 Kenya floods. They combined flood information from Sentinel-1 and VIIRS with travel modeling, facilities and population. The paper reported that modeled coverage within 30 minutes dropped from 94% before flooding to 73% after flooding under the reported extreme-event assessment. The study tested travel-speed assumptions and reviewed the effects of alternate flood extents. [R2]
+## What the project borrowed
+This source supports comparing a reference access state with flood-adjusted access and explicitly testing assumptions. It also shows why sensor choices and flood extents can affect modelled accessibility. Our main quantity is whether any road path exists. A distance-based detour is a secondary quantity.
+## Why CUTOFF did not report travel minutes
+To estimate travel times with physical meaning we would need travel speeds and reductions appropriate to the road classes and flood conditions, and ideally data on closures and depth. The present raster supplies a water label and spatial context. It does not measure those inputs.
+## What the result numbers mean
+The 94% and 73% refer to reaching a facility within a time limit in Kenya. Our 314,899 figure is a population sum over mostly dry squares without a surviving graph route. An evaluation question about a time limit can change even when everyone remains connected with a long detour.
+# Delaware and emergency medical deserts
+Gangwal and colleagues modelled access to hospitals, emergency medical services and shelters in Delaware under flood scenarios. Their road costs can increase through a depth-related speed reduction, which represents partial failure before a road becomes impassable. They also investigated critical links and differences among vulnerable groups. [R3]
+## Yang and colleagues
+The EGUsphere preprint on pluvial flooding relates simulated depth and transport speeds to the areas reachable within an eight-minute emergency medical service threshold. The authors describe service-area fragmentation and potential demand outside coverage. It is a preprint, with scenario-specific assumptions and revisions. [R4]
+## How these studies informed CUTOFF
+They show two plausible ways of expressing the impact, full disconnection and slower access. We use edge removal when a sampled water share crosses a rule, then report disconnected squares and distance detours. We had no measured road depth or vehicle speeds, so partial speed reduction is a future methodology.
+## Useful contrast in denominators
+Delaware reports accessibility to categories of critical facilities and impacts for groups. Yang studies emergency response coverage and spatial mismatch. CUTOFF weights normally connected, mostly dry population squares. Report the denominator and the scope of the route rule for each comparison.
+# Radar methods before neural networks
+Landuyt and colleagues assessed established SAR flood mapping approaches including thresholding and other pipelines. The work demonstrates the practical value of relatively simple threshold methods under some conditions and the importance of evaluating across cases. The team's discussion used it to justify keeping a simple baseline as a diagnostic. [R5, R16]
+## Probabilistic radar mapping
+Giustarini and colleagues estimated the probability of flooding from radar-derived evidence. That work supports the broader idea that a spatial map with degrees of uncertainty can be more informative than a single binary layer. It does not provide the architecture used in CUTOFF. [R6]
+## Urban observations and model limits
+Lin and colleagues analysed urban flooding in a Bayesian framework with multi-temporal Sentinel-1 observations after Hurricane Matthew. The technical lesson is that built surfaces and double-bounce effects complicate simple darkness-based rules. In Assam the related concern includes wet agricultural fields and boundary ambiguity. [R19]
+## How this became the experimental design
+We trained and froze a simple global VV Otsu baseline for benchmark comparison, used a same-orbit change pair for geographic inference, and held onto separate probability and hard-mask products. Raw radar context and local visual review remain important for investigating hard cases.
+# From Sen1Floods11 to a practical U Net
+Bonafilia and colleagues provided the georeferenced Sen1Floods11 benchmark with 446 expert chips and a larger weakly labelled collection. Their benchmark results illustrate that architecture alone does not guarantee a win against thresholding. Which labels and sensing inputs are used, and how IoU is averaged, must be inspected before comparing values. [R7]
+## Why this dataset
+It offered standardized input structure, public data and official partitions. The team used its expert masks rather than trying to label enough Assam chips to train from scratch. The Bolivia split creates a direct, if small, geographical holdout. The code chose an ordinary U-Net because a standard model fit the computational and sample size boundaries. [R8, R9]
+## What the review numbers did and did not show
+The project review listed literature values including approximately 0.36 for an Otsu configuration and 0.31 for an early supervised network configuration from the benchmark paper. The published tables report different experiments and averaging methods. Our train-fitted VV threshold and the separately executed split are the direct controls for the CUTOFF result.
+## Konapala and multisensor fusion
+Konapala and colleagues investigated SAR, optical and terrain combinations. Their experimental splits, input mixes and median-style scores differ from our reported pooled test IoU. The relevance is that terrain and another sensor can add information. It does not imply that a two-channel SAR model is automatically better or worse than a differently evaluated fusion model. [R23]
+# Attention fusion and foundation models
+Yadav, Nascetti and Ban developed an Attentive U-Net and a separate Fusion Network for single-date flood detection. The attentive model uses VV, VH and their ratio. The fusion approach incorporates DEM and permanent-water information inside the model. This supports the use of radar context and auxiliary hydrology. CUTOFF uses simpler two-channel segmentation with JRC and HAND after inference. [R10]
+## Why we did not put the auxiliary maps into the trained network
+Keeping them as rules let the team train on the existing benchmark setup and inspect the effect of each screen. Training auxiliary channels would require consistent source layers for all training chips, an architecture choice and controlled testing. It is a reasonable later experiment and would change the model.
+## What Prithvi shows
+Jakubik and colleagues describe a geospatial foundation model trained on Harmonized Landsat and Sentinel-2 data. Their optical flood case compared transfer with specialized approaches, including performance on unseen geography. This is relevant evidence for the generalization hypothesis. An optical pathway and its metrics cannot be treated as a head-to-head alternative for this two-channel SAR run under monsoon cloud. [R15]
+## How to answer why not use a bigger model
+The central question was how map disagreement affects accessibility. A reproducible five-seed setup with an available labelled SAR benchmark gave usable model diversity and a clear path to routing. A larger model should earn its complexity through the same splits, inputs and downstream tests.
+# Why the ensemble literature matters
+Lakshminarayanan, Pritzel and Blundell proposed a practical ensemble method that fits multiple models and combines their predictions. Their results show why running distinct trainings is useful when predictive quality and uncertainty under shift matter. CUTOFF uses independent seeded runs of one architecture on one data split and exposes both mean and spread. [R11]
+## Two alternatives discussed
+Gal and Ghahramani motivated Monte Carlo dropout as approximate Bayesian inference. At prediction time, repeated stochastic dropout passes generate multiple outputs at lower retraining cost than a deep ensemble. Guo and colleagues studied calibration and showed how a single learned temperature can recalibrate classification logits. The team discussed both. Only trained-member averaging and disagreement were implemented here. [R12, R13]
+## SAR specific evidence
+Ludwig and Hänsch compared several post hoc uncertainty approaches for SAR flood mapping. Their leading method was a post hoc student ensemble, close to Monte Carlo dropout. They examined high uncertainty at class boundaries, erroneous predictions and out-of-distribution regions. This supports investigating where disagreement appears. Our ordinary separately trained ensemble is not their distilled student method. [R14]
+## One precise takeaway
+A set of model scores gives practical sensitivity evidence. To claim a probability of road loss, additional calibration or externally grounded validation is needed at the decision stage.
+# Domain shift and possible adaptation
+Train and deployment domains can differ in terrain, cropping seasons, water appearance, acquisition conditions and labelling definitions. A model that works on one benchmark can still overpredict locally. The Bolivia split tested transfer to one event. The Assam review found a strongly asymmetric excess of model-only water relative to the supplied proxy.
+## What H2O Net contributes
+Akiva and colleagues investigated self-supervised flood segmentation with adversarial domain adaptation and label refinement. The team's literature review highlighted it as a possible route when target labels are scarce. The completed CUTOFF pipeline did not apply H2O-Net or train a student on Assam pseudo-labels. [R18]
+## How pseudo-labels could be used safely
+A teacher predicts labels for previously unlabelled target images. Keep only high-confidence cases under a defined rule, train a student, then evaluate on separate labelled areas or events. If all members confidently misread wet fields, selecting by agreement can repeat that error. A held-out manual reference would protect the test against confirmation bias.
+## New papers found in the follow-up
+DeepSARFlood uses vision-transformer-based ensemble techniques and weak labels, showing that radar ensemble uncertainty is already an active area. A separate study of the Axios River assesses facility accessibility under hydraulic severity scenarios. Together they reinforce the narrower novelty statement for CUTOFF's Assam application and pixel-to-route sensitivity analysis. [R24–R25]
+
+# Why train outside Assam first
+## Short viva answer
+We used Sen1Floods11 because it provided 446 expert-labelled Sentinel-1 chips across multiple flood events, with established train, validation and test splits. The benchmark contains Indian imagery. The July 2026 Upper Assam event was outside our training data. Our project had a small local review set, which supported checking the deployed model and its impact on routes. It did not provide the broader independent labels needed to train and evaluate a local-only model.
+## What makes this a transfer experiment
+Both stages use VV and VH Sentinel-1 SAR, so the input bands have the same meaning. The trained U-Nets learn general water cues such as backscatter, shape and texture. We deployed the frozen models on the two Assam dates. Local crops, wet soil and river geometry can still change how those cues behave. The 15-chip Bolivia holdout checks transfer to a separate benchmark event. The Assam review checks agreement with local interpretations of the radar.
+| Alternative | What it offered and why we used a different route
+| Train on Assam only | Local examples could teach paddy and river patterns. This needs many independent masks and a separate local test set. Training and scoring on the same small review set would leak information.
+| Fine-tune a pretrained model on Assam | Could adapt to local conditions with fewer labels than training from scratch. Reserve geographically separate labelled tiles or another event for testing. We did not run this comparison.
+| Self-train with Assam pseudo-labels | Can use unlabelled scenes, but confident teacher errors can become training targets. Local independent labels are still needed to judge whether it helps.
+| Use a SAR threshold or change rule alone | Fast and transparent. The VV Otsu baseline scored 0.3339 IoU on the benchmark test versus 0.6974 for the tuned ensemble. That result compares the tested setups, not every possible radar rule.
+## Why this was the best fit for our constraints
+It combined expert labels, a repeatable benchmark, matching sensor bands and a separate Assam evaluation stage. Five independently seeded fits also gave alternate flood maps for the same routing experiment. We established a practical baseline and its local limitations. Which approach is most accurate in Assam would require an independent local head-to-head test. [P5, P6, P11, R7, R18]

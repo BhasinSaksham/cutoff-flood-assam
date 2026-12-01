@@ -1,0 +1,78 @@
+# Three kinds of local checking
+## Segmentation agreement
+Compare estimated water at pixel locations with a reference water interpretation. This is the 26-tile comparison. It can identify overprediction, missed water and ambiguous terrain. It cannot establish actual road passability.
+## Road-map coverage
+Compare mapped roads against satellite context, road maps or local knowledge. The supplied road-check bundle has a template and 12 candidate points. Step 7 includes a separate visual-check cell that can sample rural clusters. Early notes report possible missing roads, including local or estate tracks. The template and separated checks are not an independent verified inventory of passable roads.
+## Route verification
+Check whether a specific origin can physically use a road or alternate mode on the event date. Dated road closure logs, field reports or independent observations are most relevant. ASDMA affected-area reports can confirm geographic plausibility at a broader scale, with their own dates, units and definitions. These three checks address different stages of the evidence chain.
+## What has been completed
+Benchmark evaluation, Assam mapping, baseline routing, visual comparison, visual point review, disputed-road audit and a population rerun were completed. Independent field verification of all the disputed pixels and the restored road routes remains open.
+# The local review tiles and labels
+The labelling package contains 26 separate 1 km × 1 km review tiles on the same 10 m grid. Each tile contains 10,000 pixel locations, so the footprint has 260,000 positions before exclusions. The plan assigned 15 tiles to each annotator with four in common, tiles 1, 2, 4 and 5, for 26 unique tiles. The human-named layers accessible in the supplied ZIP are empty starter GeoPackages.
+## What label layers were inspected
+The published visual label layer contains 103 features across 26 tiles, with 36 water, 11 dry and 56 unsure features. The main comparison uses this visual reference. A separate rule-based layer with visual review contains 274 features.
+## Why the distinction matters
+The annotations are a visual interpretation of radar. Independent manual label sets and inter-annotator agreement have yet to be established. A feature count refers to vector shapes, while the metrics use rasterized pixel counts.
+## Intended reference target
+The protocol asks reviewers to mark water visible on the 29 July scene, including existing water. It is not a direct reference for new flooding between dates or for vehicle access. Selecting unsure for ambiguous pixels prevents forcing all locations into binary classes.
+# Rasterizing a visual reference
+Rasterization converts vector geometries into values in a raster grid. The analysis uses each radar pixel's center to decide whether it lies inside the review polygon. The water mask includes water polygons, except where an explicit dry polygon overlaps. The unsure mask removes the pixel from scoring. In completed tiles, unmarked areas default to dry.
+## Coordinate alignment
+Use the same EPSG:32646 projection, affine transform, extent and 10 m cell spacing for the model and reference. Shifting a mask by one pixel can create false disagreement along every shoreline. A triangle, shoreline or road strip narrower than a raster cell is particularly sensitive to the conversion convention.
+## Two dry interpretations
+An explicit dry flag can mark a reviewed dry feature. An unmarked location in a completed tile is treated as dry by the review protocol. That second class may include weakly inspected areas. Restricting scoring to explicit dry polygons would change the reference and denominator. State the rule used before interpreting low precision.
+## Final comparison scope
+The probability raster's no-data mask defines valid scene positions. For the main scored layer, 25,328 unsure positions were excluded and 234,672 contributed to pooled counts. The code review established that the model input to this comparison is filtered July water with the dry-pre rule omitted. Permanent and terrain exclusions still apply. [P6, P11–P12]
+# Full-tile agreement with the visual labels
+| Water vote rule | IoU | Dice | Precision | Recall
+| At least one of five | 0.244 | 0.392 | 24.4% | 99.5%
+| At least three of five | 0.280 | 0.438 | 28.1% | 98.9%
+| All five | 0.360 | 0.529 | 36.2% | 98.1%
+For the three-vote comparison, both layers marked 26,447 positions water. The model marked 67,646 additional positions water that the visual layer called dry. The visual layer marked 304 water positions that the model called dry. Both called 140,275 positions dry. The separate rule-based label layer gave majority IoU of about 0.237 with 100% recall against that layer, using its own valid mask.
+## What the pattern says
+The model generally includes water marked by the visual review, while drawing a much larger water area within this selected set. Tightening the vote rule removes many model-only water predictions while keeping most visually marked positives. It is an agreement pattern against the visual reference. We do not know the actual water status at every disagreement.
+## Disagreements worth revisiting
+Tiles 26, 19 and 16 had the largest model-only counts in the supplied review figure, with 7,684, 6,282 and 5,516 pixels. Several broad disputed regions had five votes. Field conditions and radar scattering make the water interpretation hard, and votes from models trained on the same sources can share errors.
+# The separate visual point sample
+A second review marked 650 preselected raster centers by eye using 29 July VV and VH, with a fixed 5 × 5 pattern in each of the 26 tiles. It marked water, dry or unsure before opening the model raster for the scoring pass. The three tiles already visible in a disagreement figure were excluded from the primary result and reported separately. The resulting CSV retains pixel coordinates, model votes and labels.
+| Water votes on the 23 primary tiles | Water IoU | Dice | Precision | Recall
+| At least one | 0.393 | 0.564 | 39.3% | 100%
+| At least three | 0.514 | 0.679 | 51.4% | 100%
+| All five | 0.688 | 0.815 | 68.8% | 100%
+## Why the higher IoU is conditional
+Of the 575 primary points, 150 were unsure, 55 were water and 370 were dry. All five agreed water on 116 unsure points. The 100% recall therefore applies to the 55 confident water marks. Including the three separately reported tiles gave 0.447 majority IoU across the combined 26-tile point sample. The coverage and point selection differ from the whole-tile score.
+## Agreement between the two label sets
+On the same 650 positions, both reviewers made definite calls on 448. They agreed at 440 of those, or 98.2%. On those 448, model majority IoU was 0.431 against the additional point review and 0.407 against the tile annotations. The tile annotations marked 69 unsure positions overall, versus 191 in the point review. More agreement with the model is insufficient to decide which reviewer is closer to real conditions.
+# Connecting water discrepancies to road pixels
+The initial audit asked whether pixel disagreement occurs where it can affect roads. Of the 67,646 majority July-water pixels that the review marked dry, 30,003, or about 44%, remained in the majority new-flood mask after the prior-date exclusion. Intersecting road strips limits the analysis to places where a pixel can plausibly affect the routing rule.
+| Road-strip statistic in the 26 tiles | Distinct pixels
+| New flood by at least one model | 882
+| New flood by a majority of models | 475
+| New flood by all five models | 253
+| Of the 475, reviewed dry | 437
+| Of the 475, reviewed water | 36
+| Of the 475, unsure | 2
+## Why union pixels matter
+If two strips overlap, the same raster center can affect more than one edge. The 437 is a count of distinct pixels. Their total grid area is 43,700 m², or 0.0437 km², within the selected non-bridge strips. That small global area can be important if located on a critical connector.
+## Initial edge rule
+Across the 126 audited non-bridge edge IDs whose strips contained disputed pixels, 106 were flagged in the original majority-raster pixel-center audit and 4 remained flagged after treating the disputes as dry. This audit samples valid raster centers within the stored strip geometry. Step 8 routes using per-model sampled positions and an edge majority. Keep the two methods separate. [P12]
+# The population sensitivity rerun
+The 437 disputed raster positions were reconstructed on the original flood grid and switched to dry for the road blockage calculation in all affected member masks. The same eligible population squares, square wetness calculation, original snaps, road graph and blockage thresholds otherwise defined the rerun. The source raster was checked against its recorded digest. Original road shares and saved classifications were reproduced before comparing scenarios.
+| At 20% road blockage | Baseline people cut off | Reviewed scenario | Decrease
+| Majority-road graph | 314,899 | 313,745 | 1,154
+| All five model routes | 167,805 | 167,566 | 239
+| At least one model route | 507,722 | 507,117 | 605
+| At least three model routes | 348,640 | 347,486 | 1,154
+Under the majority-road graph, the edge flags dropped from 17,274 to 17,182 across the full network. The 92 changed segments cover about 2.84 km. Among the 126 audited edge IDs, Step 8's method changed the majority flags from 108 to 20. The two district gains were 260 people in Charaideo and 894 in Sivasagar. Jorhat had zero change by this measure. Ten 500 m squares changed status.
+## How the facility uncertainty was checked
+The rerun matched the 10,481 saved normal-route distances and the exported route classifications at the three road thresholds. Facility choices consistent with the retained route constraints were tested for whether they could change the reviewed reachability of counted units. None did. The summary therefore does not depend on the unresolved facility-name choices within those constraints.
+# Interpreting the sensitivity fairly
+In the majority-road scenario, the change is 1,154 / 314,899 ≈ 0.37%. The 10% and 40% road sampling choices gave baseline counts of 436,700 and 178,844, a much wider separation. The localized review changes a specific set of disputed cells. The threshold comparison changes the edge rule across the graph. Their scopes differ.
+| Threshold | Majority flags before | Majority flags after | People before | People after
+| 10% | 22,441 | 22,356 | 436,700 | 435,707
+| 20% | 17,274 | 17,182 | 314,899 | 313,745
+| 40% | 10,755 | 10,672 | 178,844 | 177,338
+## What the experiment supports
+It shows that a targeted scenario changes particular modeled access outcomes, with a small shift in the headline. It also shows that many changed edge flags did not reconnect an eligible population square. Graph redundancy or continued blockage elsewhere can prevent restoration.
+## What still needs confirmation
+The 437 cells are disagreements under a review method, not verified dry road observations. A revised map can contain both improvements and new errors. The simulation does not certify a real reopening or provide a validation of the full regional access estimate. Checking the 10 restored squares, especially the eight in Sivasagar, is a targeted next step for independent evidence.

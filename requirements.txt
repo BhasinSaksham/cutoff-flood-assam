@@ -1,0 +1,29 @@
+# Core
+numpy
+pandas
+matplotlib
+scipy
+scikit-learn
+scikit-image
+pillow
+tqdm
+
+# Maps and geodata
+rasterio
+geopandas
+shapely
+pyproj
+osmnx>=2.0
+networkx
+folium
+
+# Satellite data
+earthengine-api            # team notebooks (step 2, Assam export)
+geemap
+pystac-client              # rice-field fix: past radar from Planetary Computer
+planetary-computer
+
+# Deep learning (install the CUDA build of torch from pytorch.org for a GPU)
+torch
+torchvision
+segmentation-models-pytorch

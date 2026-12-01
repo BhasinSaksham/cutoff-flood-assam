@@ -1,0 +1,26 @@
+{
+ "source_check_2026": {
+  "IoU_majority_flood_EE_vs_PC_in_3_districts": 0.627,
+  "area_EE_original": {
+   ">=5": 177.8,
+   ">=3": 348.1,
+   ">=1": 670.1
+  },
+  "area_PC_copy": {
+   ">=5": 184.7,
+   ">=3": 355.3,
+   ">=1": 671.1
+  }
+ },
+ "past_year_coverage_of_3_districts": {
+  "2022": 1.0,
+  "2023": 1.0,
+  "2025": 1.0
+ },
+ "removed_majority_flood_km2_3_districts": 69.8,
+ "removed_by_district_km2": {
+  "Sivasagar": 19.3,
+  "Charaideo": 3.3,
+  "Jorhat": 47.1
+ }
+}

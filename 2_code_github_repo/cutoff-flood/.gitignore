@@ -1,0 +1,30 @@
+# Data is large: keep it out of GitHub, keep the folders
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.tif
+*.tiff
+*.graphml
+
+# Model files
+*.pth
+*.pt
+checkpoints/
+
+# Python and notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated review and handbook files
+validation/road_review/verified_road_shares.npz
+validation/road_review/verified_mask.json
+validation/road_review/cutoff_population_road_sensitivity.csv
+docs/handbook/rendered/

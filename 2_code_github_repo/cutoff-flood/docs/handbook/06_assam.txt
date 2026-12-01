@@ -1,0 +1,70 @@
+# Applying the model to Assam
+## What goes in
+Step 5 produced the before radar, during radar and auxiliary rasters. Step 6 consumes them together with the five saved checkpoints. The neural network runs separately on the two radar dates. Each pass receives VV and VH from one date, so the later flood definition combines two single-date predictions.
+## Why separate the dates from the model
+The benchmark supplies labelled surface-water examples. Training a network directly for new inundation would instead require time-paired labels and careful alignment across events. The approach used here reuses the single-date model on the pair and makes the temporal decision inspectable.
+## How the geographic layer is formed
+Each model predicts a water score at every pixel. Thresholding yields a water mask for that date. The final flood map keeps the pixels where the post-date member says water, the pre-date member says dry and auxiliary screens permit the pixel. This keeps the relation between the ensemble and the later routing explicit.
+## What could go wrong
+A missed water pixel on the prior date can turn persistent water into apparent new flood. Conversely, a false positive in the prior-date water prediction masks out real new inundation. Using the same member for the paired dates makes each scenario coherent but does not cancel these errors in general. [P6]
+# Tiled prediction and edge weighting
+A 14,040 × 10,148 image is too large for a straightforward neural-network forward pass on the hardware used. Step 6 works in overlapping 512 × 512 windows with a nominal stride of 448. Adjacent windows therefore share 64 pixels except where edge anchoring changes the terminal overlap.
+## How the mosaic is assembled
+For a window, the notebook preprocesses both channels, batches model inference, applies sigmoid and adds the weighted probabilities into an accumulation array. It also adds the spatial weights into a denominator array. At the end it divides the accumulations by summed weights. This produces one probability at each covered pixel for each model.
+! mosaic(p) = sum of window probabilities times weights / sum of window weights
+## Edge weights
+A one-dimensional ramp increases from the chip edge toward the center over a 64-pixel margin. The two-dimensional weights are an outer product of vertical and horizontal ramps. The weights stay nonzero. This prevents a zero denominator for covered scene borders and keeps the central region most influential in overlap.
+## Why blend before thresholding
+Hard-thresholding separately inside every window would make chip-edge disagreements look like seams. Blending soft probabilities before thresholding reduces those abrupt changes. The method cannot add context beyond the full image edge or fix a systematic bias shared across windows.
+# The flood rule in exact order
+Define W_post(k) and W_pre(k) from member k's probability scores, using strict probability greater than 0.35. Let Valid mean both dates have valid radar. Let JRC_ok mean occurrence is at most 80. Let HAND_ok mean HAND is at most 15 m, with missing HAND treated as passing in the code.
+! KEEP = Valid AND JRC_ok AND HAND_ok
+! NEW_FLOOD(k) = W_post(k) AND NOT W_pre(k) AND KEEP
+! FILTERED_JULY_WATER(k) = W_post(k) AND KEEP
+## Boundary semantics
+A JRC value exactly 80 passes. A HAND value exactly 15 m passes. A water score exactly 0.35 does not pass the strict threshold. The code makes these choices from numerical products. Historical water occurrence and terrain filters are heuristics for the analysis output, so they can suppress true water as well as implausible detections.
+## Correcting the water label description
+water29_bits.tif skips the before-date water subtraction but still applies KEEP. The earlier wording that treated it as a raw all-visible-water prediction was too broad. The visual annotations can include rivers or water at positions the application masks out. A direct unfiltered per-member segmentation score would require re-exporting the raw post-date member masks or probabilities before KEEP.
+# Raster outputs and how to decode them
+| Output | Stored representation | Use
+| flood_bits.tif | One bit per member, five meaningful low bits | Per-model new-flood routing
+| flood_count.tif | Number of set member bits, 0 to 5 | Map vote agreement and square wet fraction
+| water29_bits.tif | Five bits for filtered July water without the dry-pre rule | Comparison with visual water marks
+| prob_post_mean.tif and prob_pre_mean.tif | Probabilities rounded after multiplication by 250 | Quick-look mean water probability
+| prob_post_std.tif | Standard deviation rounded after multiplication by 500 | Visual diagnostic of ensemble spread
+| summary.csv | Whole-raster area estimates | Report raster extent explicitly
+| cleaning_removed_km2.json | Separate mean-mask diagnostic | Compare effects of contextual screens on one diagnostic mask
+## Worked bit example
+The integer 13 is 01101 in five-bit binary. Bits 0, 2 and 3 are set, so models 0, 2 and 3 vote flood. Bit extraction uses (value shifted right by k) AND 1. Counting set bits yields 3. Flood and water bit outputs use zero for no votes and require a separate validity source to distinguish some invalid locations.
+## Scaled probabilities
+An encoded mean of 200 corresponds to approximately 0.8. An encoded spread of 75 corresponds to approximately 0.15. Value 255 is reserved for no data in probability rasters. The quantized maps are useful for diagnostics. They are not identical to the original full-precision probabilities.
+# Three ways to count flood area
+| Area in km² | All five | At least three | At least one
+| Charaideo | 9.83 | 34.53 | 95.06
+| Jorhat | 106.63 | 185.25 | 327.38
+| Sivasagar | 61.41 | 128.43 | 247.64
+| Three districts combined | 177.87 | 348.21 | 670.07
+| Whole satellite grid | 294.46 | 578.99 | 1,152.72
+District values were reproduced by clipping the saved flood_count.tif with the delivered district boundaries, using pixel centers and 100 m² per pixel. The district union and sum match within the unrounded calculation. This resolves the apparent discrepancy between the progress slide and inference summary. The report study-area headline should use the three-district union.
+## Whole-raster per-member output
+The saved summary gives 627.9, 713.0, 580.2, 667.7 and 643.7 km² of new flood for seeds 0 through 4. Those are whole-raster areas and sit between the all-five and any-five area masks, as expected. A member can lie above or below the majority area.
+## Area is not a probability interval
+The all-five and any-five areas are lower- and upper-agreement masks, respectively. The range is determined by these five masks. It is not a statistical interval containing the true area with any nominated probability.
+# Reading the flood overview
+@overview|Step 6 overview of the 29 July radar, predicted new flood by votes and the distribution of model spread.
+The image contains the full raster extent, including areas beyond the three reporting districts. Vote count shows how many models predict new water after date and auxiliary filters. The spread panel instead summarizes variability in the post-date water scores. A high spread can appear outside the new-water mask or over areas suppressed by a contextual rule.
+## Cleaning as a separate diagnostic
+In the notebook's mean-probability diagnostic, new water before cleaning was 651.6 km², JRC removed 0.0 km² to the displayed precision, and HAND removed 19.6 km² under its tested filter. This calculation thresholds mean pre and post probabilities. Subtracting its filter areas from a vote-count area mixes two different products.
+## Where local bias can appear
+The team investigated low-backscatter agricultural areas and wet soil as possible reasons for apparent excess water. The radar and review agreement identify places to inspect. They do not determine whether paddies were flooded, irrigated or naturally wet at every disputed location.
+# Distinguishing benchmark and application inputs
+| Question | Benchmark answer | Assam answer
+| What imagery is used | Curated two-channel radar chips | Two dated Sentinel-1 acquisitions
+| Which targets are known | Expert surface-water labels | visual interpretation on selected tiles
+| What the model directly predicts | Surface-water probability | Surface-water probability for each date
+| What the reported flood mask represents | Water score evaluated against masks | New water after temporal and auxiliary screens
+| What is computed after segmentation | IoU, Dice, precision, recall and ECE | Road loss, detours and population cutoff scenarios
+## A disciplined way to present maps
+Always give date, geography, units, legend, voting or threshold rule, and whether a raster is raw, filtered or changed between dates. Say whether an area includes the satellite rectangle or only the district boundaries. Avoid comparing two percentages if their denominators differ.
+## Why consistency matters in the viva
+When the examiner points at a plotted pixel, name its file and what quantity the colour shows. In half a minute you can explain that a blue five-vote pixel is pixel consensus, while a five-model cut-off population square is a graph outcome after road sampling. This is one of the core distinctions in the project.
