@@ -61,6 +61,20 @@ In July, Assam's rice paddies are full of water, and the radar can't tell a floo
 ![Loss ablation](9_dl_experiments/figures/loss_ablation.png)
 ![Uncertainty finds errors](9_dl_experiments/figures/uncertainty_auroc_and_risk_coverage_bce_dice_team.png)
 
+### c) Who should get help first? (`11_prioritization/`)
+Knowing *who* is cut off isn't enough; the authorities need to know **where to go first**. So we:
+1. **Group** neighbouring cut-off squares into **1,568 "islands"**, places cut off by the same flooded roads. One boat or one road repair serves a whole island.
+2. **Score** each island: `certainty × (people + children under 5 + over-60s)`. Certainty = how many of our 5 flood maps say it's cut off, divided by 5.
+3. **Sort into tiers by certainty:** 🔴 **Act now** (581 places, 163k people), 🟠 **Verify first** by phone or drone (496 places, 190k), ⚪ **Monitor** (491 places, 155k).
+4. **Plan which flooded road to reopen first.** Clearing just **300 m of flooded road in 10 spots reconnects 45,000 people**.
+
+One in five cut-off people is separated from care by less than 50 m of flooded road. These are quick wins, but also a reminder that a few wrong pixels can flip a whole village, which is why the tiers use the 5-model uncertainty.
+
+![Priority islands by tier](11_prioritization/figures/03_map_islands_by_tier.png)
+![Roads to reopen first](11_prioritization/figures/08_road_reopening_curve.png)
+
+There's also an **interactive map**: download [`11_prioritization/outputs/priority_map.html`](11_prioritization/outputs/priority_map.html) and open it in a browser. Click any place to see its details.
+
 ## 5. What's in each folder
 
 | Folder | What's inside | Open this first |
@@ -72,10 +86,11 @@ In July, Assam's rice paddies are full of water, and the radar can't tell a floo
 | [`6_validation/`](6_validation) | Hand-drawn water labels and road checks used to sanity-check Assam results | — |
 | [`8_paddy_correction/`](8_paddy_correction) | The rice-field fix: scripts, results, before/after comparison | its `README.md` |
 | [`9_dl_experiments/`](9_dl_experiments) | Loss ablation + uncertainty experiments: scripts, tables, figures | its `README.md` |
+| [`11_prioritization/`](11_prioritization) | Who to help first: islands, priority scores, action tiers, road-reopening plan, interactive map | its `README.md`, `outputs/priority_list_for_authorities.csv` |
 | [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md) | **The full story** in detail: every step, every decision, every number, weak spots | — |
 | [`FOLDER_GUIDE.md`](FOLDER_GUIDE.md) | File-by-file description of every output | — |
 
-(Folders 1 and 7 of our working copy are not here: one was a private planning chat, the other belonged to a different assignment.)
+(Folders 1, 7 and 10 of our working copy are not here: a private planning chat, a different assignment, and the upload staging folder.)
 
 ## 6. Big files (satellite images, trained models)
 
@@ -98,6 +113,7 @@ python get_big_files.py
 ```
 - **Training and Assam prediction:** run the notebooks in `3_notebooks_executed/` in order (they ran on Kaggle/Colab GPUs; Earth Engine is needed for step 2).
 - **Rice-field fix:** `cd 8_paddy_correction/scripts`, then run `01_…` to `06_…` in order. Step 01 downloads past radar from Microsoft Planetary Computer.
+- **Prioritization:** `cd 11_prioritization/scripts`, then run `00_…` to `05_…` in order (about 5 minutes, no GPU). Needs the road network and flood maps from the Release (`python get_big_files.py 5_outputs`).
 - **DL experiments:** `cd 9_dl_experiments/scripts`, then `python train.py bce_dice`, `python evaluate.py`, `python uncertainty.py bce_dice_team`, `python ablation_figure.py`. Needs an NVIDIA GPU (about 15 min per model on an RTX 4060). The Sen1Floods11 dataset downloads automatically.
 
 Scripts find files relative to the repo folder, so you can clone it anywhere.

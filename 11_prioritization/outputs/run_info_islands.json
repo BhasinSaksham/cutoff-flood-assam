@@ -1,0 +1,20 @@
+{
+ "islands_total": 1568,
+ "islands_by_tier": {
+  "1 ACT NOW": 581,
+  "2 VERIFY FIRST": 496,
+  "3 MONITOR": 491
+ },
+ "people_by_tier": {
+  "1 ACT NOW": 163002,
+  "2 VERIFY FIRST": 189612,
+  "3 MONITOR": 155108
+ },
+ "majority_cut_off_people_check": 314899,
+ "watch_people": 192823,
+ "share_under5_box": 0.0817,
+ "share_over60_box": 0.0765,
+ "facilities": 205,
+ "tier_rule": "people-weighted certainty >=0.9 ACT NOW, >=0.5 VERIFY FIRST, else MONITOR",
+ "score": "sum over squares of p_cutoff * (people + under5 + over60)"
+}

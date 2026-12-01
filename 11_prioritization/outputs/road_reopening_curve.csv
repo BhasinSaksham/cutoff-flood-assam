@@ -1,0 +1,121 @@
+strategy,step,flooded_metres_to_clear,road_segments,road_name,road_type,near,near_km,people_reconnected,vulnerable_reconnected,islands_reconnected,main_island,people_per_100m,cum_km_cleared,cum_people_reconnected,cum_priority_score,lat,lon
+people per metre (ours),1,7,1,(unnamed road),unclassified,Disangpani,3.2,8280,1308,1,~3.2 km from Rajkhowasuk,120559,0.01,8280,8380,27.0502,94.88288
+people per metre (ours),2,18,3,(unnamed road),unclassified,Potiagaon,3.3,8234,1309,1,~3.3 km from Garmur,45931,0.02,16514,14173,26.78007,94.25613
+people per metre (ours),3,3,1,(unnamed road),unclassified,Rowriya,5.9,3255,517,1,~6.8 km from Rowriya,97036,0.03,19769,17135,26.72846,94.11648
+people per metre (ours),4,10,1,Dhali Ali Road,tertiary,Sivasagar,8.8,2260,357,1,~10.7 km from Sivasagar,22043,0.04,22029,19752,27.06316,94.63624
+people per metre (ours),5,80,9,(unnamed road),residential,Dimaugaon,8.9,9737,1538,2,~11.7 km from Dimaugaon,12166,0.12,31766,31027,27.1944,94.68729
+people per metre (ours),6,22,2,(unnamed road),unclassified,Dimaugaon,5.5,3005,474,1,~6.6 km from Dimaugaon,13776,0.14,34771,33947,27.17365,94.71721
+people per metre (ours),7,18,1,Hanchara Road,unclassified,Amguri,2.5,1454,229,1,~3.1 km from Amguri,8202,0.16,36225,35294,26.80843,94.4996
+people per metre (ours),8,12,2,(unnamed road),unclassified,Rowriya,1.2,928,147,1,Rowriya,7566,0.17,37153,36204,26.71544,94.18579
+people per metre (ours),9,23,2,(unnamed road),residential,Sologuri,7.3,1289,203,1,~8.4 km from Sologuri,5641,0.19,38442,37697,27.04742,94.77375
+people per metre (ours),10,107,2,(unnamed road),primary,Bhojo,2.0,6973,1101,1,Barahigaon,6526,0.3,45415,44197,27.07891,95.01555
+people per metre (ours),11,67,1,(unnamed road),tertiary,Lahdoigarh,3.2,6306,1002,1,~3.1 km from Lahdoigarh,9363,0.37,51721,48021,26.79759,94.29383
+people per metre (ours),12,1,1,(unnamed road),unclassified,Sologuri,4.8,774,117,1,~5.0 km from Dimow,77400,0.37,52495,48556,27.10717,94.80055
+people per metre (ours),13,11,1,(unnamed road),residential,Halwating,4.8,872,137,1,~5.6 km from Halwating,7813,0.38,53367,49161,26.75257,94.52812
+people per metre (ours),14,27,1,(unnamed road),unclassified,Dimaugaon,5.3,1189,187,1,~4.6 km from Dimaugaon,4396,0.41,54556,50538,27.15232,94.69211
+people per metre (ours),15,25,1,(unnamed road),residential,Pithaguti Grant,3.9,1275,200,1,~5.3 km from Pithaguti Grant,5107,0.43,55831,51746,27.13348,95.00769
+people per metre (ours),16,49,1,(unnamed road),primary,Dimow,4.7,2521,398,1,~7.4 km from Dimow,5095,0.48,58352,53904,27.08532,94.74581
+people per metre (ours),17,13,1,(unnamed road),unclassified,Lahdoigarh,4.2,798,126,1,~4.6 km from Lahdoigarh,6302,0.49,59150,54459,26.8152,94.36335
+people per metre (ours),18,21,3,(unnamed road),residential,Rajgarhgaon,5.0,1290,203,1,~4.7 km from Rajgarhgaon,6283,0.51,60440,55355,27.00401,94.82254
+people per metre (ours),19,61,3,(unnamed road),residential,Chamtal,2.5,2405,382,2,Chamtal,3911,0.58,62845,58006,26.7199,94.46852
+people per metre (ours),20,49,2,(unnamed road),service,Sonari,3.2,2068,326,1,Barahigaon,4195,0.62,64913,59922,27.02321,94.98624
+people per metre (ours),21,15,2,(unnamed road),residential,Rowriya,4.6,658,104,2,~4.6 km from Rowriya,4403,0.64,65571,60592,26.71933,94.12817
+people per metre (ours),22,34,1,(unnamed road),unclassified,Pithaguti Grant,3.9,982,155,1,~5.2 km from Pithaguti Grant,2886,0.67,66553,61729,27.12805,95.01829
+people per metre (ours),23,11,1,(unnamed road),secondary,Bhojo,1.8,311,49,1,Bhojo,2710,0.69,66864,62089,27.07526,95.01357
+people per metre (ours),24,22,6,(unnamed road),residential,Rahan Pathar No.1,0.8,622,94,1,Rahan Pathar No.2,2794,0.71,67486,62805,27.12955,95.12781
+people per metre (ours),25,359,3,(unnamed road),unclassified,Jagduwar,1.8,8775,1393,3,Teok,2447,1.07,76261,72940,26.82128,94.43975
+people per metre (ours),26,19,2,(unnamed road),residential,Sivasagar,4.2,564,89,1,~4.1 km from Sivasagar,3027,1.08,76825,73462,26.97256,94.67975
+people per metre (ours),27,123,5,(unnamed road),residential,Gaurisagar Tiniali,2.3,2769,437,1,~3.6 km from Gaurisagar Tiniali,2251,1.21,79594,76669,26.96884,94.53298
+people per metre (ours),28,57,1,(unnamed road),trunk,Sivasagar,9.0,1519,239,1,~7.6 km from Sivasagar,2645,1.27,81113,78076,27.05627,94.67915
+people per metre (ours),29,28,1,Assam Trunk Road,trunk,Sivasagar,6.4,1509,238,1,~6.0 km from Sivasagar,5327,1.29,82622,79823,27.03457,94.6694
+people per metre (ours),30,19,3,(unnamed road),residential,Barhalla,0.6,494,78,1,Barhallla,2559,1.31,83116,80281,26.45618,94.12923
+people per metre (ours),31,81,1,(unnamed road),unclassified,Tippomia,3.2,1567,249,1,Rajabari,1939,1.39,84683,82097,26.49662,94.19629
+people per metre (ours),32,144,3,MORORIAL ROAD,tertiary,Phukonhabi Gaon,4.3,3404,539,2,~5.2 km from Saringyim,2369,1.54,88087,85252,26.67617,94.40562
+people per metre (ours),33,94,1,(unnamed road),unclassified,Nimati,0.2,2849,452,1,Nimati Ghat,3036,1.63,90936,87233,26.85326,94.25262
+people per metre (ours),34,28,2,(unnamed road),unclassified,Nimati Ghat,2.0,1430,226,2,~4.6 km from Kumar Gaon,5076,1.66,92366,88559,26.85736,94.22306
+people per metre (ours),35,18,1,(unnamed road),tertiary,Nimati Ghat,2.0,429,68,1,Kumar Gaon,2363,1.68,92795,88956,26.84542,94.23276
+people per metre (ours),36,37,1,(unnamed road),residential,Gaurisagar Tiniali,2.8,663,104,1,~3.4 km from Gaurisagar Tiniali,1800,1.71,93458,89724,26.97325,94.54311
+people per metre (ours),37,60,2,(unnamed road),residential,Mirigaon,1.1,1025,161,1,Chengdharagaon,1714,1.77,94483,90911,26.87677,94.79568
+people per metre (ours),38,82,1,(unnamed road),unclassified,Kanubari,5.6,1398,221,1,~6.7 km from Longnakshia,1697,1.86,95881,92530,27.02505,95.13032
+people per metre (ours),39,20,1,(unnamed road),path,Amguri,6.9,577,91,1,~6.6 km from Amguri,2918,1.88,96458,92931,26.85121,94.5775
+people per metre (ours),40,11,1,(unnamed road),residential,Rowriya,1.9,179,28,1,Rowriya,1668,1.89,96637,93139,26.70933,94.19191
+people per metre (ours),41,20,1,(unnamed road),residential,Bhojogaon,1.4,315,49,1,Bhojogaon,1567,1.91,96952,93503,27.08063,95.03513
+people per metre (ours),42,11,1,(unnamed road),residential,Garmur,2.4,287,45,1,Garmur,2576,1.92,97239,93703,26.76397,94.26532
+people per metre (ours),43,112,6,Mokokchung-Mariani Road,trunk,Chungtia Yimsen,5.1,2023,320,2,~5.2 km from Chungtia Yimsen,1800,2.03,99262,96047,26.57931,94.35181
+people per metre (ours),44,10,1,(unnamed road),track,Borchahaki,3.3,190,30,1,~3.5 km from Borchahaki,1959,2.04,99452,96223,27.11356,94.89064
+people per metre (ours),45,68,3,(unnamed road),unclassified,Disangpani,3.5,1467,231,2,~4.3 km from Disangpani,2152,2.11,100919,97921,27.01892,94.92946
+people per metre (ours),46,17,1,(unnamed road),track,Disangpani,0.8,229,36,1,Disangpani,1381,2.12,101148,98186,27.04182,94.90963
+people per metre (ours),47,81,2,(unnamed road),primary,Jojoli Panchali,1.0,1378,217,2,Jojoli Panchali,1694,2.21,102526,99782,27.07686,94.93286
+people per metre (ours),48,25,1,(unnamed road),unclassified,Garmur,3.8,435,69,1,~3.5 km from Garmur,1717,2.23,102961,100185,26.7775,94.26433
+people per metre (ours),49,8,1,(unnamed road),unclassified,Pithaguti Grant,3.1,205,32,1,Pithaguti Grant,2569,2.24,103166,100343,27.13627,95.04283
+people per metre (ours),50,36,1,(unnamed road),path,Jhanji,0.4,584,92,1,Jhanji,1619,2.28,103750,100884,26.8475,94.49255
+people per metre (ours),51,30,3,(unnamed road),residential,Dimaugaon,5.6,397,62,1,~4.9 km from Dimaugaon,1303,2.31,104147,101343,27.08519,94.70808
+people per metre (ours),52,30,1,(unnamed road),unclassified,Rajkhowasuk,3.1,401,63,1,~3.1 km from Rajkhowasuk,1321,2.34,104548,101808,27.06218,94.88075
+people per metre (ours),53,25,1,(unnamed road),unclassified,Lahangaon,0.3,526,83,1,Lahangaon,2123,2.36,105074,102173,26.80679,94.73252
+people per metre (ours),54,6,1,(unnamed road),residential,Potiagaon,3.1,207,32,1,~3.3 km from Potiagaon,3258,2.37,105281,102317,26.78633,94.2617
+people per metre (ours),55,87,4,(unnamed road),unclassified,Dergaon,7.6,1074,168,1,~7.8 km from Dergaon,1235,2.45,106355,103559,26.77505,94.00686
+people per metre (ours),56,13,1,(unnamed road),track,Tzudikong,5.2,272,43,1,~5.0 km from Tzudikong,2127,2.47,106627,103749,26.72561,94.58406
+people per metre (ours),57,95,1,Assam Trunk Road,trunk,Sivasagar,4.4,1168,184,1,~5.3 km from Sivasagar,1228,2.56,107795,105101,27.01718,94.66311
+people per metre (ours),58,30,2,(unnamed road),unclassified,Gaurisagar Tiniali,4.3,787,124,2,~4.3 km from Gaurisagar Tiniali,2587,2.59,108582,105648,26.98095,94.55964
+people per metre (ours),59,105,5,(unnamed road),unclassified,Potiagaon,3.0,1560,248,2,Potiagaon,1485,2.7,110142,107076,26.79245,94.26567
+people per metre (ours),60,205,10,(unnamed road),unclassified,Chunpura Gohaigaon,6.7,2337,369,2,~6.2 km from Chunpura Gohaigaon,1139,2.9,112479,109782,26.99821,94.76104
+biggest island first,1,80,9,(unnamed road),residential,Dimaugaon,8.9,9737,1538,2,~11.7 km from Dimaugaon,12166,0.08,9737,11275,27.1944,94.68729
+biggest island first,2,359,3,(unnamed road),unclassified,Jagduwar,1.8,8775,1393,3,Teok,2447,0.44,18512,21409,26.82128,94.43975
+biggest island first,3,7,1,(unnamed road),unclassified,Disangpani,3.2,8280,1308,1,~3.2 km from Rajkhowasuk,120559,0.45,26792,29790,27.0502,94.88288
+biggest island first,4,107,2,(unnamed road),primary,Bhojo,2.0,6973,1101,1,Barahigaon,6526,0.55,33765,36290,27.07891,95.01555
+biggest island first,5,18,3,(unnamed road),unclassified,Potiagaon,3.3,8234,1309,1,~3.3 km from Garmur,45931,0.57,41999,42083,26.78007,94.25613
+biggest island first,6,67,1,(unnamed road),tertiary,Lahdoigarh,3.2,6306,1002,1,~3.1 km from Lahdoigarh,9363,0.64,48305,45907,26.79759,94.29383
+biggest island first,7,123,5,(unnamed road),residential,Gaurisagar Tiniali,2.3,2769,437,1,~3.6 km from Gaurisagar Tiniali,2251,0.76,51074,49113,26.96884,94.53298
+biggest island first,8,144,3,MORORIAL ROAD,tertiary,Phukonhabi Gaon,4.3,3404,539,2,~5.2 km from Saringyim,2369,0.9,54478,52268,26.67617,94.40562
+biggest island first,9,3,1,(unnamed road),unclassified,Rowriya,5.9,3255,517,1,~6.8 km from Rowriya,97036,0.91,57733,55230,26.72846,94.11648
+biggest island first,10,22,2,(unnamed road),unclassified,Dimaugaon,5.5,3005,474,1,~6.6 km from Dimaugaon,13776,0.93,60738,58149,27.17365,94.71721
+biggest island first,11,10,1,Dhali Ali Road,tertiary,Sivasagar,8.8,2260,357,1,~10.7 km from Sivasagar,22043,0.94,62998,60766,27.06316,94.63624
+biggest island first,12,205,10,(unnamed road),unclassified,Chunpura Gohaigaon,6.7,2337,369,2,~6.2 km from Chunpura Gohaigaon,1139,1.15,65335,63473,26.99821,94.76104
+biggest island first,13,402,2,(unnamed road),secondary,Hanhchara,2.5,3634,575,2,Jamuguri,905,1.55,68969,67334,26.86239,94.47357
+biggest island first,14,61,3,(unnamed road),residential,Chamtal,2.5,2405,382,2,Chamtal,3911,1.61,71374,69985,26.7199,94.46852
+biggest island first,15,597,4,Assam Trunk Road,trunk,Jhanji,0.5,3957,625,3,Jhanji,663,2.21,75331,73651,26.85382,94.49495
+biggest island first,16,339,7,(unnamed road),unclassified,Hemelaigaon,1.7,2753,437,3,Hemelaigaon,813,2.54,78084,76810,26.76192,94.46374
+biggest island first,17,49,1,(unnamed road),primary,Dimow,4.7,2521,398,1,~7.4 km from Dimow,5095,2.59,80605,78968,27.08532,94.74581
+biggest island first,18,94,1,(unnamed road),unclassified,Nimati,0.2,2849,452,1,Nimati Ghat,3036,2.69,83454,80949,26.85326,94.25262
+biggest island first,19,49,2,(unnamed road),service,Sonari,3.2,2068,326,1,Barahigaon,4195,2.74,85522,82865,27.02321,94.98624
+biggest island first,20,112,6,Mokokchung-Mariani Road,trunk,Chungtia Yimsen,5.1,2023,320,2,~5.2 km from Chungtia Yimsen,1800,2.85,87545,85208,26.57931,94.35181
+biggest island first,21,175,3,(unnamed road),trunk,Nahorani,8.7,1571,249,1,~7.7 km from Nahorani,897,3.02,89116,87028,26.72382,94.07138
+biggest island first,22,81,1,(unnamed road),unclassified,Tippomia,3.2,1567,249,1,Rajabari,1939,3.1,90683,88845,26.49662,94.19629
+biggest island first,23,534,6,(unnamed road),secondary,Bebejiagaon,2.7,2084,331,3,Barbam Chungi,391,3.64,92767,91138,26.58161,94.14815
+biggest island first,24,86,2,Assam Trunk Road,trunk,Sivasagar,7.7,3028,478,2,~7.6 km from Sivasagar,3531,3.72,95795,94292,27.04542,94.67427
+biggest island first,25,304,7,(unnamed road),tertiary,Rajgarh Chariali,5.6,2173,343,3,~5.8 km from Rajgarh Chariali,714,4.03,97968,96305,26.97198,94.81015
+biggest island first,26,82,1,(unnamed road),unclassified,Kanubari,5.6,1398,221,1,~6.7 km from Longnakshia,1697,4.11,99366,97925,27.02505,95.13032
+biggest island first,27,161,6,(unnamed road),unclassified,Sapekhati,0.8,1586,250,2,Sapekhati,987,4.27,100952,99714,27.11022,95.15084
+biggest island first,28,559,6,(unnamed road),tertiary,Nimati,5.5,2868,455,5,~8.2 km from Teok,513,4.83,103820,102996,26.86667,94.30713
+biggest island first,29,23,2,(unnamed road),residential,Sologuri,7.3,1289,203,1,~8.4 km from Sologuri,5641,4.85,105109,104489,27.04742,94.77375
+biggest island first,30,1064,2,(unnamed road),tertiary,Nirmoliagaon,2.6,1640,259,2,Garmur Silani,154,5.92,106749,106291,26.83499,94.76679
+biggest island first,31,165,1,J,tertiary,Jagduwar,4.3,1195,188,1,~5.1 km from Kaliapani,723,6.08,107944,107675,26.87603,94.44493
+biggest island first,32,27,1,(unnamed road),unclassified,Dimaugaon,5.3,1189,187,1,~4.6 km from Dimaugaon,4396,6.11,109133,109052,27.15232,94.69211
+biggest island first,33,111,6,(unnamed road),unclassified,Potiagaon,3.0,1767,281,3,Potiagaon,1586,6.22,110900,110624,26.79143,94.265
+biggest island first,34,95,1,Assam Trunk Road,trunk,Sivasagar,4.4,1168,184,1,~5.3 km from Sivasagar,1228,6.32,112068,111977,27.01718,94.66311
+biggest island first,35,18,1,Hanchara Road,unclassified,Amguri,2.5,1454,229,1,~3.1 km from Amguri,8202,6.33,113522,113324,26.80843,94.4996
+biggest island first,36,172,2,(unnamed road),primary,Lahdoigarh,4.0,3165,503,2,~5.9 km from Lahdoigarh,1840,6.51,116687,114935,26.7776,94.35953
+biggest island first,37,81,2,(unnamed road),primary,Jojoli Panchali,1.0,1378,217,2,Jojoli Panchali,1694,6.59,118065,116531,27.07686,94.93286
+biggest island first,38,159,1,(unnamed road),tertiary,Barhalla,4.2,1410,224,1,~5.1 km from Gohaingaon,888,6.75,119475,117838,26.48596,94.11476
+biggest island first,39,814,9,(unnamed road),unclassified,Sivasagar,6.4,1361,215,4,~6.3 km from Sivasagar,167,7.56,120836,119414,27.00096,94.57752
+biggest island first,40,411,21,(unnamed road),residential,Jhanji,1.1,2015,318,4,Hanhchara,490,7.97,122851,121631,26.83963,94.49541
+biggest island first,41,291,3,(unnamed road),tertiary,Halwating,2.4,1432,226,2,Halwating,491,8.26,124283,122961,26.79919,94.5721
+biggest island first,42,87,4,(unnamed road),unclassified,Dergaon,7.6,1074,168,1,~7.8 km from Dergaon,1235,8.35,125357,124203,26.77505,94.00686
+biggest island first,43,147,9,(unnamed road),unclassified,Banhabarigaon,2.2,1793,283,3,Bhojogaon,1220,8.5,127150,126143,27.06813,95.07001
+biggest island first,44,25,1,(unnamed road),residential,Pithaguti Grant,3.9,1275,200,1,~5.3 km from Pithaguti Grant,5107,8.52,128425,127350,27.13348,95.00769
+biggest island first,45,49,1,(unnamed road),residential,Hanhchara,1.6,1041,164,1,Hanhchara,2115,8.57,129466,128556,26.83194,94.48993
+biggest island first,46,60,2,(unnamed road),residential,Mirigaon,1.1,1025,161,1,Chengdharagaon,1714,8.63,130491,129743,26.87677,94.79568
+biggest island first,47,459,9,(unnamed road),unclassified,Disangpani,4.6,2589,408,5,~5.4 km from Disangpani,564,9.09,133080,132372,27.01429,94.94333
+biggest island first,48,34,1,(unnamed road),unclassified,Pithaguti Grant,3.9,982,155,1,~5.2 km from Pithaguti Grant,2886,9.12,134062,133509,27.12805,95.01829
+biggest island first,49,182,2,(unnamed road),primary,Amguri,6.0,1212,191,1,~4.7 km from Amguri,664,9.31,135274,134632,26.84648,94.56898
+biggest island first,50,68,3,(unnamed road),unclassified,Disangpani,3.5,1467,231,2,~4.3 km from Disangpani,2152,9.37,136741,136331,27.01892,94.92946
+biggest island first,51,633,12,(unnamed road),unclassified,Barahigaon,2.4,1274,201,3,Barahigaon,201,10.01,138015,137806,27.03963,94.96652
+biggest island first,52,28,2,(unnamed road),unclassified,Nimati Ghat,2.0,1430,226,2,~4.6 km from Kumar Gaon,5076,10.04,139445,139132,26.85736,94.22306
+biggest island first,53,85,2,(unnamed road),unclassified,Sivasagar,11.5,977,154,1,~11.6 km from Sivasagar,1155,10.12,140422,140115,27.06825,94.57272
+biggest island first,54,275,24,(unnamed road),residential,Chunpura Gohaigaon,9.4,1246,196,3,~8.0 km from Sivasagar,454,10.39,141668,141461,27.02895,94.72132
+biggest island first,55,250,2,(unnamed road),primary,Kasomarigaon,3.3,1310,206,2,~4.5 km from Kasomarigaon,524,10.64,142978,142978,27.09616,94.96393
+biggest island first,56,47,1,(unnamed road),primary,Chamtal,6.5,1364,216,1,~5.7 km from Chamtal,2896,10.69,144342,143926,26.75862,94.39134
+biggest island first,57,167,3,(unnamed road),residential,Gaurisagar Tiniali,5.6,955,150,2,~6.3 km from Gaurisagar Tiniali,573,10.86,145297,145032,26.98987,94.50243
+biggest island first,58,304,10,(unnamed road),unclassified,Hati Ghuli,7.1,920,145,2,~6.9 km from Hati Ghuli,302,11.16,146217,146068,26.95679,94.44661
+biggest island first,59,12,2,(unnamed road),unclassified,Rowriya,1.2,928,147,1,Rowriya,7566,11.17,147145,146978,26.71544,94.18579
+biggest island first,60,140,2,(unnamed road),service,Lahdoigarh,0.8,1282,203,2,Lahdoigarh,918,11.31,148427,148167,26.80391,94.32889

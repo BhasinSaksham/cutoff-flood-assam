@@ -1,0 +1,12 @@
+,head-count only,"expected people
+(× certainty)","OUR SCORE
+(+ vulnerable ×2)","+ remoteness
+(× normal km / 10)",vulnerable ×3
+head-count only,1.0,0.766,0.766,0.725,0.766
+"expected people
+(× certainty)",0.766,1.0,1.0,0.976,1.0
+"OUR SCORE
+(+ vulnerable ×2)",0.766,1.0,1.0,0.976,1.0
+"+ remoteness
+(× normal km / 10)",0.725,0.976,0.976,1.0,0.976
+vulnerable ×3,0.766,1.0,1.0,0.976,1.0

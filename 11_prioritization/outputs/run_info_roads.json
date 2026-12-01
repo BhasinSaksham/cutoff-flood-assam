@@ -1,0 +1,12 @@
+{
+ "majority_cut_off_people": 314899,
+ "steps": 60,
+ "ours_10": {
+  "cum_km_cleared": 0.3,
+  "cum_people_reconnected": 45415.0
+ },
+ "naive_10": {
+  "cum_km_cleared": 0.93,
+  "cum_people_reconnected": 60738.0
+ }
+}
